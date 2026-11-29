@@ -9,6 +9,10 @@ Teste de equivalência e do contador de todas as versões (Etapa 3 do projeto).
 5. Contador: em cada versão, as primitivas contadas batem com a f(n).
 6. Tabela de evolução: versão | o que mudou | f(n) | classe | f(1.000).
 
+Entradas válidas: n >= 0 (F(n) só é definido para n >= 0; para n negativo a
+v0 devolve o próprio n, que não é um número de Fibonacci). Por isso os testes
+usam n de 0 a 90, o limite pedido no projeto.
+
 Rodar a partir da pasta do projeto:  python teste_equivalencia.py
 """
 import random
@@ -105,19 +109,23 @@ def tabela_evolucao() -> None:
         ("v0", "recursão clássica", "T(n-1)+T(n-2)+7", "Θ(φⁿ)"),
         ("v1", "caso base n = 2", "T(n-1)+T(n-2)+8", "Θ(φⁿ)"),
         ("v2", "desdobrar recorrência", "T(n-2)+T(n-3)+9", "Θ(1,3247ⁿ)"),
-        ("v3", "iterativo com vetor", "9n", "Θ(n)"),
+        ("v3", "iterativo com vetor", "10n+1", "Θ(n)"),
         ("v4", "só 2 variáveis", "6n", "Θ(n)"),
         ("v5", "2 passos por volta", "6⌊n/2⌋+9", "Θ(n)"),
         ("v6", "fast doubling", "18L+8 (pior)", "Θ(log n)"),
     ]
+    def numero(valor: int) -> str:
+        return f"{valor:.3e}" if valor > 10**9 else f"{valor:,}".replace(",", ".")
+
     print("\n6. Tabela de evolução")
-    print(f"{'versão':6} | {'o que mudou':22} | {'f(n)':16} | {'classe':10} | f(1.000)")
-    print("-" * 80)
+    print(f"{'versão':6} | {'o que mudou':22} | {'f(n)':16} | {'classe':10} | "
+          f"{'f(1.000)':11} | a menos que a anterior")
+    print("-" * 100)
     anterior = None
     for (ver, mudou, fn, classe), v in zip(linhas, VERSOES):
         valor = v6.f_pior(1000) if v is v6 else v.f(1000)
-        texto = f"{valor:.3e}" if valor > 10**9 else f"{valor:,}".replace(",", ".")
-        print(f"{ver:6} | {mudou:22} | {fn:16} | {classe:10} | {texto}")
+        menos = "—" if anterior is None else numero(anterior - valor)
+        print(f"{ver:6} | {mudou:22} | {fn:16} | {classe:10} | {numero(valor):11} | {menos}")
         if anterior is not None:
             assert valor < anterior, f"{ver} não diminuiu a f(1.000)"
         anterior = valor

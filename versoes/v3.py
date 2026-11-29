@@ -20,7 +20,7 @@ def _fib_contado(n: int) -> int:
         return n
     contagem += 1
     f = [0] * (n + 1)
-    contagem += 2
+    contagem += 2 + (n + 1)
     f[1] = 1
     contagem += 2
     i = 2
@@ -44,4 +44,4 @@ def contar(n: int) -> tuple[int, int]:
 
 
 def f(n: int) -> int:
-    return 2 if n <= 1 else 9 * n
+    return 2 if n <= 1 else 10 * n + 1

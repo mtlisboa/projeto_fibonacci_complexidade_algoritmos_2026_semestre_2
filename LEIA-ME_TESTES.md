@@ -22,7 +22,6 @@ As mudanças estão no branch `genilson_versoes`. O `main` continua igual ao Git
 ### Arquivos novos
 - `versoes/v0.py` a `versoes/v6.py`: as 7 versões, cada uma com `fib(n)` (limpa, para medir tempo), `contar(n)` (devolve resultado e primitivas) e `f(n)` (fórmula).
 - `teste_equivalencia.py`: compara todas as versões com a v0 (bordas + 1.000 aleatórios), confere n até 90 e confere o contador de cada versão com a f(n).
-- `teste_v0_v1.py`: teste inicial só da v0 e da v1.
 - `experimento.py`: mede o tempo das versões limpas (mediana de 5 repetições, `perf_counter`), confere o contador, monta a prova de Θ da v0 e gera os gráficos na pasta `resultados/`:
   - `tempos.csv`, `contador.csv`, `theta_v0.csv` (abrem no Excel) e `maquina.txt` (dados do computador para o relatório);
   - `grafico_tempo.png` (tempo × n), `grafico_razao.png` (tempo ÷ f(n) × n) e `grafico_theta_v0.png` (as três curvas da prova de Θ).
