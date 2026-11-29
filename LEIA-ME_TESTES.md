@@ -23,16 +23,21 @@ As mudanças estão no branch `testes-claude`. O `main` continua igual ao GitHub
 - `versoes/v0.py` a `versoes/v6.py`: as 7 versões, cada uma com `fib(n)` (limpa, para medir tempo), `contar(n)` (devolve resultado e primitivas) e `f(n)` (fórmula).
 - `teste_equivalencia.py`: compara todas as versões com a v0 (bordas + 1.000 aleatórios), confere n até 90 e confere o contador de cada versão com a f(n).
 - `teste_v0_v1.py`: teste inicial só da v0 e da v1.
+- `experimento.py`: mede o tempo das versões limpas (mediana de 5 repetições, `perf_counter`), confere o contador, monta a prova de Θ da v0 e gera os gráficos na pasta `resultados/`:
+  - `tempos.csv`, `contador.csv`, `theta_v0.csv` (abrem no Excel) e `maquina.txt` (dados do computador para o relatório);
+  - `grafico_tempo.png` (tempo × n), `grafico_razao.png` (tempo ÷ f(n) × n) e `grafico_theta_v0.png` (as três curvas da prova de Θ).
 
 ## Como rodar
 
 ```
 python teste_equivalencia.py
+python experimento.py              # cerca de 20 s; recursivas até n = 32
+python experimento.py --completo   # recursivas até n = 40 (vários minutos)
 python versao_lira.py
 python atividade_fib.py
 ```
 
-Os dois testes não precisam de nenhuma dependência. O `versao_lira.py` e o `atividade_fib.py` precisam do matplotlib (`pip install -r requirements.txt`).
+Os dois testes não precisam de nenhuma dependência. O `experimento.py` roda sem o matplotlib, mas aí não gera os gráficos. O `versao_lira.py` e o `atividade_fib.py` precisam do matplotlib (`pip install -r requirements.txt`).
 
 ## Comandos úteis
 
