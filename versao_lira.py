@@ -11,11 +11,11 @@ def fib( n:int) -> int:
     global contagem 
     
     if (n <= 1): 
-        contagem += 1  
+        contagem += 2  
         return n;
     
  
-    contagem += 1
+    contagem += 7
     return fib(n - 1) + fib(n - 2)
     
     
@@ -74,26 +74,37 @@ def fib_memoria_1(n: int) -> int:
     global contagem_memoria_1
     global memoria_1
 
-    contagem_memoria_1 += 1
+    
 
     if n <= 1:
+        contagem_memoria_1+= 2
         return n
 
     x1: int
     x2: int
+    contagem_memoria_1 += 2
 
     if n - 1 in memoria_1:
         x1 = memoria_1[n - 1]
+        
+        contagem_memoria_1 += 3 + memoria_1.__len__()
     else:
         x1 = fib_memoria_1(n - 1)
         memoria_1[n - 1] = x1
+        
+        contagem_memoria_1 += 4
 
     if n - 2 in memoria_1:
         x2 = memoria_1[n - 2]
+        
+        contagem_memoria_1 += 3 + memoria_1.__len__()
     else:
         x2 = fib_memoria_1(n - 2)
         memoria_1[n - 2] = x2
+        
+        contagem_memoria_1 += 4
 
+    contagem_memoria_1 += 1
     return x1 + x2
 
 
@@ -105,19 +116,29 @@ def fib_memoria_2(n: int) -> int:
     global contagem_memoria_2
     global memoria_2
 
-    contagem_memoria_2 += 1
+   
 
     if n in memoria_2:
+        
+        contagem_memoria_2 += 2 + memoria_2.__len__()
+        
         return memoria_2[n]
+        
 
     if n <= 1:
+        contagem_memoria_2 += 2
         return n
 
+
+    contagem_memoria_2 +=3
+    
     memoria_2[n] = (
         fib_memoria_2(n - 1) +
         fib_memoria_2(n - 2)
     )
 
+
+    contagem_memoria_2 += 1
     return memoria_2[n]
 
 
