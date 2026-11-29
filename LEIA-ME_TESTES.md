@@ -1,7 +1,7 @@
-# Cópia local para testes
+# Branch genilson_versoes
 
 Feita a partir do commit `e092b6d` ("fix: correção da contagem") do GitHub.
-As mudanças estão no branch `testes-claude`. O `main` continua igual ao GitHub.
+As mudanças estão no branch `genilson_versoes`. O `main` continua igual ao GitHub.
 
 ## O que mudou
 
@@ -43,9 +43,9 @@ Os dois testes não precisam de nenhuma dependência. O `experimento.py` roda se
 
 ```
 git log --oneline            # ver os commits
-git diff main testes-claude  # ver tudo o que mudou em relação ao GitHub
+git diff main genilson_versoes  # ver tudo o que mudou em relação ao GitHub
 git checkout main            # voltar para a versão original
-git checkout testes-claude   # voltar para a versão com as mudanças
+git checkout genilson_versoes   # voltar para a versão com as mudanças
 ```
 
-Este branch é só para testes locais: não precisa (nem deve) dar push dele.
+As decisões que o grupo precisa tomar e o que ainda falta estão em `PONTOS_PARA_DISCUTIR.md`.

@@ -18,33 +18,53 @@ def fib(n: int) -> int:
     return a
 
 
-def contar(n: int) -> tuple[int, int]:
-    k = 0
-    a = 0; k += 1
-    b = 1; k += 1
-    bit = 1; k += 1
-    while True:
-        k += 1
-        if not bit <= n:
-            break
-        bit = bit * 2; k += 2
-    bit = bit // 2; k += 2
-    while True:
-        k += 1
-        if not bit > 0:
-            break
-        c = a * (2 * b - a); k += 4
-        d = a * a + b * b; k += 4
-        k += 1
+contagem: int = 0
+
+
+def _fib_contado(n: int) -> int:
+    global contagem
+    a = 0
+    contagem += 1
+    b = 1
+    contagem += 1
+    bit = 1
+    contagem += 1
+    while bit <= n:
+        contagem += 1
+        bit = bit * 2
+        contagem += 2
+    contagem += 1
+    bit = bit // 2
+    contagem += 2
+    while bit > 0:
+        contagem += 1
+        c = a * (2 * b - a)
+        contagem += 4
+        d = a * a + b * b
+        contagem += 4
+        contagem += 1
         if n & bit:
-            a = d; k += 1
-            b = c + d; k += 2
+            a = d
+            contagem += 1
+            b = c + d
+            contagem += 2
         else:
-            a = c; k += 1
-            b = d; k += 1
-        bit = bit // 2; k += 2
-    k += 1
-    return a, k
+            a = c
+            contagem += 1
+            b = d
+            contagem += 1
+        bit = bit // 2
+        contagem += 2
+    contagem += 1
+    contagem += 1
+    return a
+
+
+def contar(n: int) -> tuple[int, int]:
+    global contagem
+    contagem = 0
+    resultado = _fib_contado(n)
+    return resultado, contagem
 
 
 def f(n: int) -> int:

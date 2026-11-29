@@ -10,22 +10,37 @@ def fib(n: int) -> int:
     return f[n]
 
 
-def contar(n: int) -> tuple[int, int]:
-    c = 1
+contagem: int = 0
+
+
+def _fib_contado(n: int) -> int:
+    global contagem
     if n <= 1:
-        c += 1
-        return n, c
-    f = [0] * (n + 1); c += 2
-    f[1] = 1; c += 2
-    i = 2; c += 1
-    while True:
-        c += 1
-        if not i <= n:
-            break
-        f[i] = f[i - 1] + f[i - 2]; c += 7
-        i += 1; c += 1
-    c += 2
-    return f[n], c
+        contagem += 2
+        return n
+    contagem += 1
+    f = [0] * (n + 1)
+    contagem += 2
+    f[1] = 1
+    contagem += 2
+    i = 2
+    contagem += 1
+    while i <= n:
+        contagem += 1
+        f[i] = f[i - 1] + f[i - 2]
+        contagem += 7
+        i += 1
+        contagem += 1
+    contagem += 1
+    contagem += 2
+    return f[n]
+
+
+def contar(n: int) -> tuple[int, int]:
+    global contagem
+    contagem = 0
+    resultado = _fib_contado(n)
+    return resultado, contagem
 
 
 def f(n: int) -> int:
