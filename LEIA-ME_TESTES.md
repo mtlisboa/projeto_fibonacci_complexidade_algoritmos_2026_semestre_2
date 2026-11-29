@@ -14,7 +14,10 @@ As mudanças estão no branch `testes-claude`. O `main` continua igual ao GitHub
 - Memória zerada a cada chamada:
   - as funções recursivas viraram `_fib_memoria_1` e `_fib_memoria_2`;
   - novas `fib_memoria_1(n)` e `fib_memoria_2(n)` criam a memória nova (`{}`) e chamam a recursiva.
-- A contagem com `memoria.__len__()` **não foi mexida** (fica para o grupo decidir).
+- Contagem da memoização sem `memoria.__len__()`: buscar num `dict` custa tempo constante, então `in` e o acesso ao dicionário contam 1 cada.
+  - `fib_memoria_1` (linhas 85, 90, 95, 100, 105 e 107): `+1`, `+5`, `+8`, `+5`, `+8` e `+2`. Fica **16n − 9**.
+  - `fib_memoria_2` (linhas 123, 129, 133 e 141): `+3`, `+3`, `+9` e `+2`. Fica **14n − 11**.
+- **Não mexido:** se a memoização conta como troca de estratégia (decisão do grupo).
 
 ### Arquivos novos
 - `versoes/v0.py` a `versoes/v6.py`: as 7 versões, cada uma com `fib(n)` (limpa, para medir tempo), `contar(n)` (devolve resultado e primitivas) e `f(n)` (fórmula).

@@ -82,29 +82,29 @@ def _fib_memoria_1(n: int) -> int:
 
     x1: int
     x2: int
-    contagem_memoria_1 += 2
+    contagem_memoria_1 += 1
 
     if n - 1 in memoria_1:
         x1 = memoria_1[n - 1]
         
-        contagem_memoria_1 += 3 + memoria_1.__len__()
+        contagem_memoria_1 += 5
     else:
         x1 = _fib_memoria_1(n - 1)
         memoria_1[n - 1] = x1
         
-        contagem_memoria_1 += 4
+        contagem_memoria_1 += 8
 
     if n - 2 in memoria_1:
         x2 = memoria_1[n - 2]
         
-        contagem_memoria_1 += 3 + memoria_1.__len__()
+        contagem_memoria_1 += 5
     else:
         x2 = _fib_memoria_1(n - 2)
         memoria_1[n - 2] = x2
         
-        contagem_memoria_1 += 4
+        contagem_memoria_1 += 8
 
-    contagem_memoria_1 += 1
+    contagem_memoria_1 += 2
     return x1 + x2
 
 
@@ -120,17 +120,17 @@ def _fib_memoria_2(n: int) -> int:
 
     if n in memoria_2:
         
-        contagem_memoria_2 += 2 + memoria_2.__len__()
+        contagem_memoria_2 += 3
         
         return memoria_2[n]
         
 
     if n <= 1:
-        contagem_memoria_2 += 2
+        contagem_memoria_2 += 3
         return n
 
 
-    contagem_memoria_2 +=3
+    contagem_memoria_2 += 9
     
     memoria_2[n] = (
         _fib_memoria_2(n - 1) +
@@ -138,7 +138,7 @@ def _fib_memoria_2(n: int) -> int:
     )
 
 
-    contagem_memoria_2 += 1
+    contagem_memoria_2 += 2
     return memoria_2[n]
 
 
