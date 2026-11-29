@@ -33,11 +33,11 @@ def fib_registrado_three(n: int, no: NodeFib) -> int:
     global contagem
 
     if (n <= 1):
-        contagem += 1
+        contagem += 2
         no.result = n
         return n
 
-    contagem += 3
+    contagem += 7
 
     no.left = NodeFib(n - 1)
     no.right = NodeFib(n - 2)
@@ -70,7 +70,7 @@ contagem_memoria_1: int = 0
 memoria_1: dict[int, int] = {}
 
 
-def fib_memoria_1(n: int) -> int:
+def _fib_memoria_1(n: int) -> int:
     global contagem_memoria_1
     global memoria_1
 
@@ -89,7 +89,7 @@ def fib_memoria_1(n: int) -> int:
         
         contagem_memoria_1 += 3 + memoria_1.__len__()
     else:
-        x1 = fib_memoria_1(n - 1)
+        x1 = _fib_memoria_1(n - 1)
         memoria_1[n - 1] = x1
         
         contagem_memoria_1 += 4
@@ -99,7 +99,7 @@ def fib_memoria_1(n: int) -> int:
         
         contagem_memoria_1 += 3 + memoria_1.__len__()
     else:
-        x2 = fib_memoria_1(n - 2)
+        x2 = _fib_memoria_1(n - 2)
         memoria_1[n - 2] = x2
         
         contagem_memoria_1 += 4
@@ -112,7 +112,7 @@ contagem_memoria_2: int = 0
 memoria_2: dict[int, int] = {}
 
 
-def fib_memoria_2(n: int) -> int:
+def _fib_memoria_2(n: int) -> int:
     global contagem_memoria_2
     global memoria_2
 
@@ -133,13 +133,25 @@ def fib_memoria_2(n: int) -> int:
     contagem_memoria_2 +=3
     
     memoria_2[n] = (
-        fib_memoria_2(n - 1) +
-        fib_memoria_2(n - 2)
+        _fib_memoria_2(n - 1) +
+        _fib_memoria_2(n - 2)
     )
 
 
     contagem_memoria_2 += 1
     return memoria_2[n]
+
+
+def fib_memoria_1(n: int) -> int:
+    global memoria_1
+    memoria_1 = {}
+    return _fib_memoria_1(n)
+
+
+def fib_memoria_2(n: int) -> int:
+    global memoria_2
+    memoria_2 = {}
+    return _fib_memoria_2(n)
 
 
 entrada = 10

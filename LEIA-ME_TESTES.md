@@ -1,0 +1,43 @@
+# Cópia local para testes
+
+Feita a partir do commit `e092b6d` ("fix: correção da contagem") do GitHub.
+As mudanças estão no branch `testes-claude`. O `main` continua igual ao GitHub.
+
+## O que mudou
+
+### `atividade_fib.py`
+- `fib` (linhas 13 e 17): contador `+1` / `+1` → `+2` / `+7`.
+- `fib_registrado_three` (linhas 35 e 39): contador `+1` / `+1` → `+2` / `+7`.
+
+### `versao_lira.py`
+- `fib_registrado_three` (linhas 36 e 40): contador `+1` / `+3` → `+2` / `+7`.
+- Memória zerada a cada chamada:
+  - as funções recursivas viraram `_fib_memoria_1` e `_fib_memoria_2`;
+  - novas `fib_memoria_1(n)` e `fib_memoria_2(n)` criam a memória nova (`{}`) e chamam a recursiva.
+- A contagem com `memoria.__len__()` **não foi mexida** (fica para o grupo decidir).
+
+### Arquivos novos
+- `versoes/v0.py` a `versoes/v6.py`: as 7 versões, cada uma com `fib(n)` (limpa, para medir tempo), `contar(n)` (devolve resultado e primitivas) e `f(n)` (fórmula).
+- `teste_equivalencia.py`: compara todas as versões com a v0 (bordas + 1.000 aleatórios), confere n até 90 e confere o contador de cada versão com a f(n).
+- `teste_v0_v1.py`: teste inicial só da v0 e da v1.
+
+## Como rodar
+
+```
+python teste_equivalencia.py
+python versao_lira.py
+python atividade_fib.py
+```
+
+Os dois testes não precisam de nenhuma dependência. O `versao_lira.py` e o `atividade_fib.py` precisam do matplotlib (`pip install -r requirements.txt`).
+
+## Comandos úteis
+
+```
+git log --oneline            # ver os commits
+git diff main testes-claude  # ver tudo o que mudou em relação ao GitHub
+git checkout main            # voltar para a versão original
+git checkout testes-claude   # voltar para a versão com as mudanças
+```
+
+Este branch é só para testes locais: não precisa (nem deve) dar push dele.

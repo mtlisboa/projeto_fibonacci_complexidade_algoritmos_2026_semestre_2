@@ -10,11 +10,11 @@ def fib( n:int) -> int:
     global contagem 
     
     if (n <= 1): 
-        contagem += 1  
+        contagem += 2  
         return n;
     
  
-    contagem += 1
+    contagem += 7
     return fib(n - 1) + fib(n - 2)
     
     
@@ -32,11 +32,11 @@ def fib_registrado_three(n: int, no: NodeFib) -> int:
     global contagem
 
     if (n <= 1):
-        contagem += 1
+        contagem += 2
         no.result = n
         return n
 
-    contagem += 1
+    contagem += 7
 
     no.left = NodeFib(n - 1)
     no.right = NodeFib(n - 2)
