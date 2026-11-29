@@ -41,7 +41,74 @@ def exibir_arvore(raiz):
         return
 
     h = altura(raiz)
-    largura = 2 ** h * 4
+    largura_terminal = shutil.get_terminal_size().columns
+
+    posicoes = []
+    conexoes = []
+    cursor = 0
+
+    def posicionar(no, nivel):
+        nonlocal cursor
+
+        if no is None:
+            return None
+
+        esquerda = posicionar(no.left, nivel + 1)
+
+        tamanho = max(
+            len(str(no.value)),
+            len(str(no.result))
+        )
+
+        if no.left is None and no.right is None:
+            coluna = cursor + tamanho // 2
+            cursor += tamanho + 2
+
+        else:
+            direita = posicionar(no.right, nivel + 1)
+
+            if esquerda is not None and direita is not None:
+                coluna = (esquerda + direita) // 2
+            elif esquerda is not None:
+                coluna = esquerda
+            else:
+                coluna = direita
+
+            if esquerda is not None:
+                conexoes.append(
+                    (nivel, coluna, esquerda, "/", "\\")
+                )
+
+            if direita is not None:
+                conexoes.append(
+                    (nivel, coluna, direita, "\\", "/")
+                )
+
+        posicoes.append((no, nivel, coluna))
+
+        return coluna
+
+    posicionar(raiz, 0)
+
+    inicio = min(
+        coluna - max(
+            len(str(no.value)),
+            len(str(no.result))
+        ) // 2
+        for no, nivel, coluna in posicoes
+    )
+
+    fim = max(
+        coluna + (
+            max(
+                len(str(no.value)),
+                len(str(no.result))
+            ) + 1
+        ) // 2
+        for no, nivel, coluna in posicoes
+    )
+
+    largura = fim - inicio
 
     superior = [
         [" "] * largura
@@ -55,58 +122,44 @@ def exibir_arvore(raiz):
 
     def escrever(matriz, linha, coluna, valor):
         texto = str(valor)
-        inicio = coluna - len(texto) // 2
+        inicio_texto = coluna - len(texto) // 2
 
         for i, caractere in enumerate(texto):
-            matriz[linha][inicio + i] = caractere
+            matriz[linha][inicio_texto + i] = caractere
 
-    def posicionar(no, linha, coluna, distancia):
-        if no is None:
-            return
+    for no, nivel, coluna in posicoes:
+        coluna -= inicio
 
-        # Parâmetro recebido
-        escrever(superior, linha, coluna, no.value)
+        escrever(superior, nivel * 2, coluna, no.value)
+        escrever(inferior, nivel * 2, coluna, no.result)
 
-        # Resultado retornado
-        escrever(inferior, linha, coluna, no.result)
+    for nivel, pai, filho, simbolo_sup, simbolo_inf in conexoes:
+        coluna = (pai + filho) // 2 - inicio
 
-        if no.left is not None:
-            posicao = coluna - distancia // 2
+        superior[nivel * 2 + 1][coluna] = simbolo_sup
+        inferior[nivel * 2 + 1][coluna] = simbolo_inf
 
-            superior[linha + 1][posicao] = "/"
-            inferior[linha + 1][posicao] = "\\"
+    # CENTRALIZAÇÃO HORIZONTAL
+    margem = max(0, (largura_terminal - largura) // 2)
+    espaco = " " * margem
 
-            posicionar(
-                no.left,
-                linha + 2,
-                coluna - distancia,
-                distancia // 2
-            )
-
-        if no.right is not None:
-            posicao = coluna + distancia // 2
-
-            superior[linha + 1][posicao] = "\\"
-            inferior[linha + 1][posicao] = "/"
-
-            posicionar(
-                no.right,
-                linha + 2,
-                coluna + distancia,
-                distancia // 2
-            )
-
-    posicionar(raiz, 0, largura // 2, largura // 4)
-
-    print("\nCRIAÇÃO DA PILHA\n")
+    print()
+    print("CRIAÇÃO DA PILHA".center(largura_terminal))
+    print()
 
     for linha in superior:
-        print("".join(linha).rstrip())
+        print(espaco + "".join(linha).rstrip())
 
-    print("-" * largura)
+    print(espaco + "-" * largura)
 
     for linha in reversed(inferior):
-        print("".join(linha).rstrip())
+        print(espaco + "".join(linha).rstrip())
 
-    print("\nRETORNOS DA PILHA")
+    print()
+    print("RETORNOS DA PILHA".center(largura_terminal))
 
+    if largura > largura_terminal:
+        print(
+            f"\nAviso: árvore com {largura} colunas. "
+            f"Terminal com {largura_terminal} colunas."
+        )
