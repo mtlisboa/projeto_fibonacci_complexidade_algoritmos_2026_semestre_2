@@ -36,11 +36,11 @@ def fib_registrado_three(n: int, no: NodeFib) -> int:
     global contagem
 
     if (n <= 1):
-        contagem += 1
+        contagem += 2
         no.result = n
         return n
 
-    contagem += 3
+    contagem += 7
 
     no.left = NodeFib(n - 1)
     no.right = NodeFib(n - 2)
@@ -164,7 +164,7 @@ def fib_memoria_2(n: int) -> int:
         return n
 
 
-    contagem_memoria_2 +=3
+    contagem_memoria_2 += 9
     
     memoria_2[n] = (
         fib_memoria_2(n - 1) +

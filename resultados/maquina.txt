@@ -1,0 +1,5 @@
+Processador: Intel64 Family 6 Model 165 Stepping 3, GenuineIntel
+Sistema: Windows 10 (10.0.19045)
+Python: 3.14.7 (CPython)
+Núcleos lógicos: 12
+Memória RAM: 16gb
