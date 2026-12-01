@@ -1,8 +1,4 @@
-"""Refina a v1: reutiliza a posicao encontrada, eliminando a segunda busca.
 
-Memoria nova por chamada, busca sequencial real e custo Theta(n^2).
-Custo: 2 se n<=1; 47 se n=2; 2n^2 + 26n - 17 se n>=3.
-"""
 from src.libs.arvore_estructure import NodeFib
 
 
@@ -14,7 +10,7 @@ def fib(n: int) -> int:
 
 
 def _buscar_indice(alvo: int, memoria: list[tuple[int, int]]) -> int:
-    """Busca linear: devolve a posicao do par ou -1 quando nao encontrado."""
+  
     tamanho = len(memoria)
     i = 0
     while i < tamanho:

@@ -12,7 +12,7 @@ def renderizar():
         st.info("O relatório não foi encontrado na raiz do projeto.")
         return
     st.caption(RELATORIO.name)
-    st.caption("Este PDF documenta a coleta anterior à memoização de v1 e v2. Os resultados da implementação atual estão na área Comparação v0–v6.")
+    st.caption("Relatório atualizado: v1/v2 com busca linear em listas, cinco gráficos e coleta de 01/12/2026 às 18:08:39. Os registros completos estão em resultados/2026-12-01_18-08-39/.")
     st.download_button("Baixar relatório em PDF", pdf, file_name=RELATORIO.name,
                        mime="application/pdf", key="baixar_relatorio")
     st.pdf(pdf, height=850, key="visualizador_relatorio",

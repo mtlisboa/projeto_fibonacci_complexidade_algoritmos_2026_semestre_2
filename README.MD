@@ -7,12 +7,30 @@ preservam F(0)=0 e F(1)=1 no domínio dos inteiros n ≥ 0.
 ## Relatório em PDF
 
 O relatório final está na raiz: [Relatorio-Complexidade-Fibonacci.pdf](Relatorio-Complexidade-Fibonacci.pdf).
+Versão editável do mesmo documento: [Relatorio-Complexidade-Fibonacci.docx](Relatorio-Complexidade-Fibonacci.docx).
 O documento apresenta as cinco etapas do enunciado: análise da v0, seis
 refatorações com antes/depois, testes de correção, experimento e conclusão.
-Inclui a prova de Θ, tabelas, quatro gráficos, discussão dos resultados e referências.
-Esse PDF registra a coleta de 30/11/2026 às 20:09, anterior à adoção de
-memoização em v1 e v2. As fórmulas e a comparação do código atual estão abaixo
-e no hub web; o PDF continua disponível como documento daquela execução.
+Inclui a prova de Θ, tabelas, cinco gráficos, registro das árvores, discussão
+dos resultados e referências. PDF e DOCX apresentam o mesmo conteúdo atualizado:
+v1/v2 com memória em listas e busca linear, fórmulas quadráticas e a coleta
+rápida de **01/12/2026 às 18:08:39**, em `resultados/2026-12-01_18-08-39/`.
+São 98 medianas, 490 amostras e 576 casos de contador. A validação desta revisão
+registrou 52 testes e 12.347 verificações, sem falhas; os registros e hashes
+estão em `testes_relatorio_atualizado.txt` e `validacao_relatorio_atualizado.json`
+na pasta da coleta. O relatório anterior é preservado em `relatorio/anterior/`.
+
+O conteúdo estruturado está em `relatorio/conteudo.json`. Para regenerar os dois
+formatos, instale as dependências opcionais de documentação e execute:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install reportlab python-docx
+.\venv\Scripts\python.exe scripts/preparar_conteudo_relatorio.py --coleta resultados/2026-12-01_18-08-39
+.\venv\Scripts\python.exe scripts/gerar_relatorio.py
+```
+
+O preparador usa a auditoria da coleta indicada; o renderizador usa o mesmo JSON
+para o PDF e o DOCX. A revisão visual e a integridade dos documentos gerados
+foram registradas em `relatorio/validacao_documentos.json`.
 
 ## Como executar
 
@@ -73,7 +91,7 @@ O hub web tem quatro áreas na barra de navegação lateral:
 - **Testes:** execute a equivalência e a suíte automatizada, consulte os
   diagnósticos e baixe o relatório dos testes. O resultado permanece ao navegar.
 - **Comparação v0–v6:** veja a comparação predefinida, atualizada com uma coleta
-  real de 01/12/2026 às 17:46:26, com v1/v2 usando memória em lista, gráficos,
+  real de 01/12/2026 às 18:08:39, com v1/v2 usando memória em lista, gráficos,
   fórmulas e tabelas das sete versões.
   Esses dados ficam em `src/data/comparacao/` e estão disponíveis também em um
   container novo. Selecione **Minhas execuções** para consultar novas coletas.

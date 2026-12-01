@@ -1,8 +1,4 @@
-"""Memoizacao em lista de pares, com buscas separadas para consultar e ler.
 
-Memoria nova por chamada, busca sequencial real e custo Theta(n^2).
-Custo: 2 se n<=1; 45 se n=2; 4n^2 + 27n - 33 se n>=3.
-"""
 from src.libs.arvore_estructure import NodeFib
 
 

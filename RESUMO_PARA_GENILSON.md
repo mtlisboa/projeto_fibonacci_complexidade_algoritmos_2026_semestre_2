@@ -55,7 +55,7 @@ Os testes também estão na opção **3** do terminal e no botão **Executar tes
 - **Experimento:** calibração por lotes, mediana de cinco repetições, amostras brutas, preservação do GC e conferência de 576 casos de contador antes de medir.
 - **Resultados e gráficos:** pastas por data/hora de Fortaleza, sem sobrescrever execuções; eixos com o n real, unidades explícitas e ampliação das iterativas.
 - **v6:** substituição de `n & bit` por divisão/resto/comparação; custo exato `19L+P+8` e limite de pior caso `20L+8`. L é o número de bits de n; P, o número de bits 1.
-- **Comparação predefinida:** `src/data/comparacao/` contém uma cópia da coleta rápida de **01/12/2026 às 17:46:26**, já com v1/v2 usando listas com busca linear. `resultados/` mantém as execuções individuais, inclusive as anteriores com dicionários.
+- **Comparação predefinida:** `src/data/comparacao/` contém uma cópia da coleta rápida de **01/12/2026 às 18:08:39**, com memória linear e cinco gráficos; é a mesma coleta do relatório atualizado. `resultados/` mantém as execuções individuais, inclusive as anteriores com dicionários.
 - **Docker e documentação:** versão web por padrão, relatório e dados incluídos na imagem, acesso local e comandos atualizados no [README](README.MD).
 
 ## Pontos para Genilson validar
@@ -65,9 +65,9 @@ Os testes também estão na opção **3** do terminal e no botão **Executar tes
 - [ ] **Regra do PDF:** validar com o grupo/professor a classificação atual: v1 e v6 como trocas de estratégia; v2–v5 como quatro melhorias da programação dinâmica, incluindo a passagem para o vetor iterativo da v3.
 - [ ] **Correção e medição:** reproduzir os testes, conferir os contadores e executar a coleta completa para a entrega. A referência atual é do modo rápido; o cache deve continuar vazio no início de cada chamada medida.
 - [ ] **Modelo de custo:** revisar a v6 e distinguir primitivas unitárias da complexidade em bits dos inteiros Python. O f(1.000) de v1/v2 vem da fórmula; a simulação limita ambas a n=500 por profundidade de recursão.
-- [ ] **Relatório:** atualizar o PDF antes da entrega. O arquivo existente registra a coleta anterior à memoização e está identificado assim no hub. As partes históricas de `PONTOS_PARA_DISCUTIR.md` e `LEIA-ME_TESTES.md` também contêm decisões antigas.
+- [x] **Relatório:** PDF e DOCX atualizados com fórmulas, testes e coleta de 01/12/2026 às 18:08:39. A versão anterior foi preservada em `relatorio/anterior/`; as partes históricas de `PONTOS_PARA_DISCUTIR.md` e `LEIA-ME_TESTES.md` ainda contêm decisões antigas.
 
-**Última validação realizada:** 47 testes automatizados e 12.347 verificações de equivalência/contagem, sem falhas, após a troca dos dicionários por listas. A nova coleta rápida está em `resultados/2026-12-01_17-46-26/`; o container não foi revalidado nesta alteração. Isso não substitui a revisão acadêmica dos pontos acima.
+**Última validação realizada:** 52 testes automatizados e 12.347 verificações de equivalência/contagem, sem falhas. A coleta `resultados/2026-12-01_18-08-39/` foi auditada: 98 medianas, 490 amostras e 576 casos de contador. Os relatórios incluem os cinco gráficos e têm a mesma fonte estruturada. O container não foi revalidado nesta alteração. Isso não substitui a revisão acadêmica dos pontos acima.
 
 Para revisar os algoritmos no Git:
 

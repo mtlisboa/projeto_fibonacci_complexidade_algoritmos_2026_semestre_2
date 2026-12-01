@@ -1,8 +1,8 @@
 {
-  "inicio_utc": "2026-12-01T20:46:26.964434+00:00",
-  "inicio_local": "2026-12-01T17:46:26.964434-03:00",
+  "inicio_utc": "2026-12-01T21:08:39.434129+00:00",
+  "inicio_local": "2026-12-01T18:08:39.434129-03:00",
   "fuso_horario": "America/Fortaleza",
-  "fim_utc": "2026-12-01T20:47:04.052475+00:00",
+  "fim_utc": "2026-12-01T21:09:13.321534+00:00",
   "modo": "rapido",
   "maquina": {
     "processador": "AMD Ryzen 7 5700U with Radeon Graphics",
