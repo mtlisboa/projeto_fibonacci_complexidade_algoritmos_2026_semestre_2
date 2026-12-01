@@ -38,8 +38,8 @@ BLOQUEIO_EXPERIMENTO = Lock()
 # v1 introduz programação dinâmica; v2-v5 a refinam; v6 usa fast doubling.
 EVOLUCAO = [
     ("recursão clássica", "T(0)=T(1)=2; T(n)=T(n-1)+T(n-2)+7", "Θ(φⁿ)", False),
-    ("memoizar os dois termos", "2 se n<=1; 16n-5 caso contrário", "Θ(n)", True),
-    ("centralizar consulta e armazenamento", "2 se n<=1; 14n-7 caso contrário", "Θ(n)", False),
+    ("memoizar em lista com buscas separadas", "2 se n<=1; 45 se n=2; 4n²+27n-33 se n>=3", "Θ(n²)", True),
+    ("reutilizar a posição encontrada na lista", "2 se n<=1; 47 se n=2; 2n²+26n-17 se n>=3", "Θ(n²)", False),
     ("substituir recursão por vetor iterativo", "2 se n<=1; 10n+1 caso contrário", "Θ(n)", False),
     ("guardar só dois valores", "2 se n<=1; 6n caso contrário", "Θ(n)", False),
     ("dois passos por iteração", "6*floor(n/2)+9", "Θ(n)", False),
@@ -255,7 +255,7 @@ def carregar_pyplot():
 
 
 def gerar_graficos(tempos, theta, pasta=PASTA):
-    """Salva os três gráficos obrigatórios e uma ampliação das iterativas."""
+    """Salva os gráficos de tempo, primitivas, normalização e limites de Θ."""
     series = {nome(v): [] for v in VERSOES}
     vistos = set()
     for linha in tempos:
@@ -309,6 +309,8 @@ def gerar_graficos(tempos, theta, pasta=PASTA):
     for arquivo, titulo, rotulo, versoes, valor, logaritmico in (
             ("grafico_tempo.png", "Tempo × n · todas as versões", "Tempo mediano por chamada (escala log)",
              VERSOES, lambda l: l["tempo_s"], True),
+            ("grafico_primitivas.png", "Contagem de primitivas × n · todas as versões",
+             "Número de primitivas · f(n) (escala log)", VERSOES, lambda l: l["f_n"], True),
             ("grafico_razao.png", "Tempo ÷ f(n) × n", "Tempo mediano por primitiva (ns)",
              VERSOES, lambda l: l["tempo_s"] / l["f_n"] * 1e9, False),
             ("grafico_tempo_iterativas.png", "Tempo × n · detalhe das versões iterativas",
@@ -323,7 +325,7 @@ def gerar_graficos(tempos, theta, pasta=PASTA):
                         color=cor, marker=marcador, markersize=5, linewidth=1.8,
                         label=f"{ver} · {descricoes[ver]}")
             configurar(ax, titulo, rotulo, logaritmico)
-            if logaritmico:
+            if arquivo == "grafico_tempo.png":
                 ax.yaxis.set_major_formatter(EngFormatter(unit="s"))
             caminho = pasta / arquivo
             fig.savefig(caminho, dpi=200, bbox_inches="tight")
@@ -409,7 +411,7 @@ def _executar_experimento(saida, completo, progresso):
                  "n_memoizadas": sorted(set(ns_recursivas) | set(NS_ITERATIVAS)),
                  "n_iterativas": sorted(set(ns_recursivas) | set(NS_ITERATIVAS)),
                  "limites_contador": {"v0": 25, "v1_v2": 90, "v3_a_v6": [90, 1000]},
-                 "memoizacao": "v1: cache dos termos; v2: cache do resultado; novo cache por chamada",
+                 "memoizacao": "lista de pares com busca linear; v1: buscas separadas; v2: reutiliza a posição; novo cache por chamada",
                  "theta_v0": {"c1": C1, "c2": C2, "n0": N0, "g": "phi**n"},
                  "normalizacao": "f(n) exata; f_pior_n registra separadamente o limite da v6"}
     (pasta / "metadados.json").write_text(json.dumps(metadados, ensure_ascii=False, indent=2) + "\n",

@@ -1,5 +1,19 @@
 # Testes atuais
 
+v1/v2 usam listas de pares com busca linear; os testes conferem o custo
+quadrático, o reaproveitamento da posição na v2 e os espelhos de árvore.
+As fórmulas e o modelo de custo atuais estão no [README](README.MD).
+
+Para o relatório organizado por etapas e grupos, use `python -m src.libs.testes`.
+A saída mostra `[OK]`, `[FALHA]`, `[ERRO]` ou `[IGNORADO]`, contagens e duração.
+Falhas preservam a mensagem e o traceback para investigação. As cores aparecem
+somente em terminais interativos; `NO_COLOR` desativa as cores. Arquivos e o
+relatório baixado pelo hub ficam sem códigos de cor.
+
+No hub, a área **Testes** apresenta o estado de cada etapa, os totais e o tempo;
+o diagnóstico completo pode ser expandido ou baixado. O comando `unittest`
+continua disponível com o formato padrão do Python.
+
 Execute na raiz, com o ambiente virtual ativado (ou substitua `python` por
 `.\venv\Scripts\python.exe` no PowerShell):
 

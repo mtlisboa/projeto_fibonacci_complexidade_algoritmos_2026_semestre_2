@@ -1,0 +1,6 @@
+Processador: AMD Ryzen 7 5700U with Radeon Graphics
+Memória RAM: 9.85 GiB (10575405056 bytes)
+Sistema: Windows 10 (10.0.26300)
+Python: 3.11.9 (CPython)
+Arquitetura: AMD64
+Núcleos lógicos: 16

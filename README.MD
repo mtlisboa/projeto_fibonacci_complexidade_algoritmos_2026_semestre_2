@@ -73,7 +73,8 @@ O hub web tem quatro áreas na barra de navegação lateral:
 - **Testes:** execute a equivalência e a suíte automatizada, consulte os
   diagnósticos e baixe o relatório dos testes. O resultado permanece ao navegar.
 - **Comparação v0–v6:** veja a comparação predefinida, atualizada com uma coleta
-  real após a refatoração de v1/v2, com gráficos, fórmulas e tabelas das sete versões.
+  real de 01/12/2026 às 17:46:26, com v1/v2 usando memória em lista, gráficos,
+  fórmulas e tabelas das sete versões.
   Esses dados ficam em `src/data/comparacao/` e estão disponíveis também em um
   container novo. Selecione **Minhas execuções** para consultar novas coletas.
 
@@ -98,6 +99,13 @@ Os testes não são iniciados enquanto houver outra execução no mesmo cliente.
 No browser, o resultado permanece visível após interagir com a tela, com a saída
 completa e a opção **Baixar relatório dos testes**. Não é necessário ter uma
 coleta anterior para executar os testes.
+
+`python -m src.libs.testes` apresenta o relatório por etapas e grupos, com
+status, contagens e duração. Falhas mostram a mensagem e o traceback completo.
+As cores são usadas apenas no terminal interativo e podem ser desativadas com
+`NO_COLOR`; arquivos e downloads ficam sem códigos de cor. No hub, uma tabela
+resume o estado, o total executado e a duração de cada etapa, com o diagnóstico
+completo em uma seção expansível.
 
 O modo completo pode levar vários minutos por causa das versões exponenciais.
 Execute a coleta depois que os testes terminarem, sem outras tarefas pesadas
@@ -210,6 +218,7 @@ Linux precisa estar disponível para o Docker conseguir iniciar a construção.
 | `maquina.txt` | Dados da máquina para o relatório |
 | `metadados.json` | Ambiente, início local com fuso, horários UTC e parâmetros usados |
 | `grafico_tempo.png` | Todas as versões no mesmo plano: tempo × n |
+| `grafico_primitivas.png` | Todas as versões: contagem exata de primitivas f(n) × n |
 | `grafico_razao.png` | Todas as versões: tempo/f(n) × n |
 | `grafico_tempo_iterativas.png` | Ampliação de v3–v6 para comparar os tempos próximos |
 | `grafico_theta_v0.png` | As três curvas da análise de Θ da v0 |
@@ -219,7 +228,11 @@ em português. Os gráficos ordenam os pontos pelos valores reais de n e usam
 cores e marcadores consistentes entre as comparações. As legendas ficam fora
 da área dos dados. Os PNGs são salvos com resolução de 200 dpi.
 
-O gráfico geral de tempo e o de Θ usam escala logarítmica no eixo vertical.
+O gráfico geral de tempo, o de primitivas e o de Θ usam escala logarítmica no eixo vertical.
+O de primitivas usa a f(n) exata registrada em `tempos.csv`, conferida pelos
+contadores, nos tamanhos de entrada de cada versão. A v6 usa seu custo exato,
+19L+P+8, e não o limite de pior caso 20L+8. O gráfico está disponível também
+na opção **Contagem de primitivas** do hub.
 O gráfico de tempo/f(n) usa escala linear em **nanossegundos por primitiva**;
 a ampliação das iterativas usa **microssegundos por chamada**, também em escala
 linear. Ambos partem de zero. Essa ampliação complementa o gráfico obrigatório
@@ -240,8 +253,8 @@ a somar 1 por primitiva, sem contar a própria instrumentação.
 | Versão | Mudança sobre a anterior | f(n) | Classe Θ |
 | --- | --- | --- | --- |
 | v0 | Código clássico do anexo | T(0)=T(1)=2; T(n)=T(n−1)+T(n−2)+7 | Θ(φⁿ) |
-| v1 | Memoiza F(n−1) e F(n−2) antes de reutilizá-los | 2 se n≤1; 16n−5 se n≥2 | Θ(n) |
-| v2 | Centraliza a consulta e o armazenamento do resultado de cada chamada | 2 se n≤1; 14n−7 se n≥2 | Θ(n) |
+| v1 | Memoiza em lista de pares, com buscas separadas para consultar e recuperar | 2 se n≤1; 45 se n=2; 4n²+27n−33 se n≥3 | Θ(n²) |
+| v2 | Reutiliza a posição encontrada na lista, eliminando a segunda busca | 2 se n≤1; 47 se n=2; 2n²+26n−17 se n≥3 | Θ(n²) |
 | v3 | Iteração com vetor | 2 se n≤1; 10n+1 se n≥2 | Θ(n) |
 | v4 | Guarda só os dois valores anteriores | 2 se n≤1; 6n se n≥2 | Θ(n) |
 | v5 | Calcula dois termos por iteração | 6⌊n/2⌋+9 | Θ(n) |
@@ -258,20 +271,34 @@ atribuição. A replicação da lista é modelada por essas escritas (custo de
 biblioteca explicitado conforme o PDF).
 
 Há quatro melhorias da programação dinâmica (v2, v3, v4 e v5) e duas trocas de
-estratégia: v1 introduz memoização, e v6 usa fast doubling. A v2 elimina as duas
-consultas e armazenamentos separados da v1, memoizando o resultado da chamada.
+estratégia: v1 introduz memoização, e v6 usa fast doubling. A v1 usa uma lista
+de pares `(índice, resultado)` com busca sequencial. Ao encontrar um termo,
+faz outra busca para recuperá-lo; a v2 guarda a posição da primeira busca e a reutiliza.
 A v3, preservada, calcula a mesma recorrência de baixo para cima com um vetor,
-eliminando a recursão e o dicionário. A v4 precisa só do par anterior; a v5 avança
+eliminando a recursão e as buscas lineares. A v4 precisa só do par anterior; a v5 avança
 esse par duas vezes por iteração. A v6 usa
 F(2k)=F(k)(2F(k+1)−F(k)) e F(2k+1)=F(k)²+F(k+1)².
 
-Em v1/v2, cada chamada pública cria um dicionário vazio, sem reaproveitar cache
-entre medições. A consulta e o acesso ao dicionário custam 1 no modelo esperado
-adotado. O auxiliar de v1 tem T(2)=23 e acrescenta 16 por n; o de v2 tem T(2)=17
-e acrescenta 14. A preparação da chamada pública acrescenta 4 primitivas para
-n≥2, incluindo o teste inicial, a atribuição da memória, a chamada e o return.
-Assim, em n=1.000, os custos são 15.995, 13.993 e 10.001 para v1, v2 e v3.
-A passagem v1→v2 economiza 2n+2 primitivas; v2→v3 economiza 4n−8 para n≥2.
+Em v1/v2, cada chamada pública cria uma lista vazia, sem reaproveitar cache
+entre medições. A busca linear é executada por `_buscar_indice`, com um laço
+explícito: não se atribui custo linear a uma operação de dicionário.
+O custo cresce com o número de registros realmente percorridos.
+
+Modelo das operações de lista: `len` custa 1; acesso `memoria[i][k]` custa 1,
+seguindo a regra de acesso a matriz do enunciado; criar um par custa duas
+escritas; `append` custa 1 amortizado, sem incluir a criação do par nem as
+contas dos argumentos. Portanto `memoria.append((n-1, resultado))` custa 4.
+A mesma convenção vale para as duas versões.
+
+Uma busca sem sucesso em m registros custa 4m+5; com sucesso na posição p
+(contada de zero), custa 4p+7. A ordem dos registros é 1, 0, 2, 3, ….
+Incluindo as 4 primitivas de preparação da chamada pública para n≥2, temos
+v1: f(2)=45, f(3)=84 e f(n)−f(n−1)=8n+23 para n≥4;
+v2: f(2)=47, f(3)=79 e f(n)−f(n−1)=4n+24 para n≥4.
+Essas diferenças fecham nas fórmulas quadráticas da tabela.
+Em n=1.000, os custos são 4.026.967, 2.025.983 e 10.001 para v1, v2 e v3.
+A passagem v1→v2 economiza 2n²+n−16 primitivas; v2→v3 economiza
+2n²+16n−18 para n≥3. Em n=2, v2 custa duas primitivas a mais que v1.
 
 `evolucao.csv` calcula as recorrências até 1.000 sem executar a recursão
 exponencial. `f_1000` usa o limite de pior caso da v6 (208), e o custo exato

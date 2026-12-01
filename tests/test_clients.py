@@ -170,6 +170,21 @@ class BrowserTest(unittest.TestCase):
                 self.assertEqual(len(app.success), 0)
                 self.assertTrue(any("não foram concluídos com sucesso" in e.value for e in app.error))
 
+    def test_relatorio_dos_testes_mostra_etapas_contagens_e_duracao(self):
+        for codigo in (0, 1):
+            etapas = (testes.EtapaTestes("Equivalência e contadores", 0, 2.5, {"verificacoes": 12347}),
+                      testes.EtapaTestes("Suíte automatizada", codigo, 1.5, {"testes": 47}))
+            resultado = testes.ResultadoTestes(codigo, "Diagnóstico completo preservado", etapas, 4.0)
+            with self.subTest(codigo=codigo), patch.object(testes, "executar_testes", return_value=resultado):
+                app = navegar(self.criar_app(), "Testes")
+                clicar(app, "Executar testes")
+                self.assertEqual(len(app.exception), 0)
+                tabela = app.dataframe[0].value
+                self.assertEqual(list(tabela["Executado"]), ["12.347 verificações", "47 testes"])
+                self.assertEqual(list(tabela["Estado"]), ["Aprovada", "Aprovada" if codigo == 0 else "Falhou"])
+                self.assertTrue(any("Tempo total: 4,00 s" in c.value for c in app.caption))
+                self.assertTrue(any(resultado.saida in c.value for c in app.code))
+
     def test_coleta_abre_comparacao_e_preserva_inteiros_grandes(self):
         with tempfile.TemporaryDirectory() as base, patch.object(experimento, "PASTA", Path(base)), \
                 patch.object(experimento, "executar_experimento") as executar:
@@ -207,8 +222,8 @@ class BrowserTest(unittest.TestCase):
             self.assertEqual(len(app.exception), 0)
             self.assertEqual(set(app.dataframe[0].value["versao"]), {f"v{i}" for i in range(7)})
             evolucao = app.dataframe[0].value.set_index("versao")
-            self.assertEqual(evolucao.loc["v1", "f_1000"], "15995")
-            self.assertEqual(evolucao.loc["v2", "f_1000"], "13993")
+            self.assertEqual(evolucao.loc["v1", "f_1000"], str(experimento.v1.f(1000)))
+            self.assertEqual(evolucao.loc["v2", "f_1000"], str(experimento.v2.f(1000)))
             self.assertTrue(any("Ganho de v0 para v6" in m.value for m in app.markdown))
             executar.assert_not_called()
 
@@ -229,6 +244,15 @@ class BrowserTest(unittest.TestCase):
                 self.assertEqual(len(app.exception), 0)
                 self.assertEqual(exibir.call_args.args[0], original)
                 self.assertEqual(caminho.read_bytes(), original)
+
+    def test_comparacao_oferece_grafico_de_primitivas(self):
+        app = navegar(self.criar_app(), "Comparação v0–v6")
+        grafico = next(r for r in app.radio if r.label == "Gráfico")
+        self.assertIn("Contagem de primitivas", grafico.options)
+        grafico.set_value("Contagem de primitivas").run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertTrue(any("Contagem exata f(n)" in c.value for c in app.caption))
+        self.assertFalse(any("não está disponível" in i.value for i in app.info))
 
     def test_relatorio_ausente_mantem_navegacao_disponivel(self):
         with tempfile.TemporaryDirectory() as base, patch.object(pagina_relatorio, "RELATORIO", Path(base) / "ausente.pdf"):

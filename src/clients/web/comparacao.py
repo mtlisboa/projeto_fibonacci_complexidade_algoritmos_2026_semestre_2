@@ -8,6 +8,7 @@ from src.libs import experimento
 
 GRAFICOS = {
     "Todas as versões": "grafico_tempo.png",
+    "Contagem de primitivas": "grafico_primitivas.png",
     "Versões iterativas": "grafico_tempo_iterativas.png",
     "Tempo por primitiva": "grafico_razao.png",
     "Limites de Θ da v0": "grafico_theta_v0.png",
@@ -47,6 +48,8 @@ def exibir_coleta(pasta):
         imagem = pasta / GRAFICOS[escolha]
         if imagem.is_file():
             st.image(str(imagem), width="stretch", alt=escolha)
+            if escolha == "Contagem de primitivas":
+                st.caption("Contagem exata f(n) das entradas do experimento, validada pelos contadores. O eixo vertical usa escala logarítmica para comparar v0–v6.")
             st.download_button("Baixar gráfico", imagem.read_bytes(), file_name=imagem.name, mime="image/png")
         else:
             st.info("Este gráfico não está disponível nesta coleta.")

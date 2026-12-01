@@ -40,16 +40,20 @@ class GraficosTest(unittest.TestCase):
                 arquivos = exp.gerar_graficos(self.tempos, self.theta, pasta)
             self.assertEqual({p.name for p in arquivos}, {
                 "grafico_tempo.png", "grafico_razao.png", "grafico_tempo_iterativas.png",
-                "grafico_theta_v0.png"})
+                "grafico_theta_v0.png", "grafico_primitivas.png"})
             for arquivo in arquivos:
                 self.assertEqual(arquivo.parent, pasta)
                 self.assertGreater(arquivo.stat().st_size, 10000)
                 self.assertEqual(arquivo.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
         tempo = capturas["grafico_tempo.png"]
+        primitivas = capturas["grafico_primitivas.png"]
         razao = capturas["grafico_razao.png"]
         iterativas = capturas["grafico_tempo_iterativas.png"]
         self.assertEqual(tempo["escala"], "log")
+        self.assertEqual(primitivas["escala"], "log")
+        self.assertIn("Número de primitivas", primitivas["rotulo_y"])
+        self.assertEqual(len(primitivas["series"]), 7)
         self.assertEqual(razao["escala"], "linear")
         self.assertIn("(ns)", razao["rotulo_y"])
         self.assertEqual(iterativas["escala"], "linear")
@@ -60,6 +64,9 @@ class GraficosTest(unittest.TestCase):
             label = next(l for l in tempo["series"] if l.startswith(exp.nome(v) + " ·"))
             serie = tempo["series"][label]
             self.assertEqual(serie["x"], [10, 20, 40])
+            self.assertEqual(primitivas["series"][label]["x"], serie["x"])
+            self.assertEqual(primitivas["series"][label]["y"], [v.f(n) for n in (10, 20, 40)])
+            self.assertEqual(primitivas["series"][label]["cor"], serie["cor"])
             for n, t, r in zip(serie["x"], serie["y"], razao["series"][label]["y"]):
                 self.assertEqual(t, (i + 1) * n * 1e-8)
                 self.assertAlmostEqual(r, t / v.f(int(n)) * 1e9)

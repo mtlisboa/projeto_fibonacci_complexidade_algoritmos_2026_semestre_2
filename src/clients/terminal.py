@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from src.libs import experimento, testes
+from src.libs.saida_testes import imprimir
 
 
 def executar(saida=experimento.PASTA, completo=False) -> int:
@@ -25,7 +26,7 @@ def executar(saida=experimento.PASTA, completo=False) -> int:
                 completo = not completo
             elif opcao == "3":
                 try:
-                    resultado = testes.executar_testes(progresso=lambda texto: print(texto, end="", flush=True))
+                    resultado = testes.executar_testes(progresso=imprimir)
                     if not resultado.sucesso:
                         print(f"Código de saída dos testes: {resultado.codigo_saida}")
                 except Exception as erro:
