@@ -36,3 +36,18 @@ def f(n: int) -> int:
 
 
 
+
+
+from src.libs.arvore_estructure import NodeFib
+
+
+def fib_registrado_three(n: int, no: NodeFib) -> int:
+    """Espelho de fib que registra as chamadas recursivas."""
+    no.value = n
+    no.left = no.right = None
+    if n <= 1:
+        no.result = n
+        return n
+    no.left, no.right = NodeFib(n - 1), NodeFib(n - 2)
+    no.result = fib_registrado_three(n - 1, no.left) + fib_registrado_three(n - 2, no.right)
+    return no.result

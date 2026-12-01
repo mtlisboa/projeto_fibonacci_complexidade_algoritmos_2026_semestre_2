@@ -82,3 +82,40 @@ def f(n: int) -> int:
 
 def f_pior(n: int) -> int:
     return 20 * n.bit_length() + 8
+
+
+from src.libs.arvore_estructure import NodeFib
+
+
+def fib_registrado_three(n: int, no: NodeFib) -> int:
+    """Espelho de fast doubling: uma etapa por bit.
+
+    Filhos registram os estados F(k) e F(k+1) usados nas formulas de c e d;
+    nao representam parcelas de uma soma. A esquerda preserva o historico.
+    """
+    no.value = n
+    no.left = no.right = None
+    a = 0
+    b = 1
+    etapa = NodeFib(0, result=a)
+    indice = 0
+    bit = 1
+    while bit <= n:
+        bit = bit * 2
+    bit = bit // 2
+    while bit > 0:
+        estado_b = NodeFib(indice + 1, result=b)
+        c = a * (2 * b - a)
+        d = a * a + b * b
+        if (n // bit) % 2 == 1:
+            a = d
+            b = c + d
+            indice = 2 * indice + 1
+        else:
+            a = c
+            b = d
+            indice = 2 * indice
+        etapa = NodeFib(indice, result=a, left=etapa, right=estado_b)
+        bit = bit // 2
+    no.left, no.right, no.result = etapa.left, etapa.right, a
+    return a

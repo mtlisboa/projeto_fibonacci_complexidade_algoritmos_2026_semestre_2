@@ -63,3 +63,31 @@ def contar(n: int) -> tuple[int, int]:
 def f(n: int) -> int:
     """Auxiliar: T(2)=17, T(n)=T(n-1)+14; preparação custa 4."""
     return 2 if n <= 1 else 14 * n - 7
+
+
+from src.libs.arvore_estructure import NodeFib
+
+
+def fib_registrado_three(n: int, no: NodeFib) -> int:
+    """Espelho de fib com cache novo; resultados em cache viram folhas."""
+    no.value = n
+    no.left = no.right = None
+    if n <= 1:
+        no.result = n
+        return n
+    memoria: dict[int, int] = {}
+    return _fib_memoria_registrado_three(n, memoria, no)
+
+
+def _fib_memoria_registrado_three(n: int, memoria: dict[int, int], no: NodeFib) -> int:
+    if n in memoria:
+        no.result = memoria[n]
+        return memoria[n]
+    if n <= 1:
+        no.result = n
+        return n
+    no.left, no.right = NodeFib(n - 1), NodeFib(n - 2)
+    memoria[n] = (_fib_memoria_registrado_three(n - 1, memoria, no.left)
+                  + _fib_memoria_registrado_three(n - 2, memoria, no.right))
+    no.result = memoria[n]
+    return memoria[n]

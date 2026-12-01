@@ -51,3 +51,30 @@ def contar(n: int) -> tuple[int, int]:
 
 def f(n: int) -> int:
     return 2 if n <= 1 else 6 * n
+
+
+from src.libs.arvore_estructure import NodeFib
+
+
+def fib_registrado_three(n: int, no: NodeFib) -> int:
+    """Espelho iterativo; esquerda registra a etapa anterior, direita o outro termo.
+
+    Leituras de valores ja calculados sao folhas, sem nova recursao.
+    """
+    no.value = n
+    no.left = no.right = None
+    if n <= 1:
+        no.result = n
+        return n
+    a = 0
+    b = 1
+    etapa = NodeFib(1, result=b)
+    i = 2
+    while i <= n:
+        c = a + b
+        etapa = NodeFib(i, result=c, left=etapa, right=NodeFib(i - 2, result=a))
+        a = b
+        b = c
+        i += 1
+    no.left, no.right, no.result = etapa.left, etapa.right, b
+    return b
