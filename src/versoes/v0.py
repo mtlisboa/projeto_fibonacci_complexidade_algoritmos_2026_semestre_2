@@ -1,0 +1,38 @@
+"""Versão clássica do anexo: T(0) = T(1) = 2; T(n) = T(n-1)+T(n-2)+7."""
+
+
+def fib(n: int) -> int:
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+
+contagem: int = 0
+
+
+def _fib_contado(n: int) -> int:
+    global contagem
+    if n <= 1:
+        contagem += 2
+        return n
+    contagem += 7
+    return _fib_contado(n - 1) + _fib_contado(n - 2)
+
+
+def contar(n: int) -> tuple[int, int]:
+    global contagem
+    contagem = 0
+    resultado = _fib_contado(n)
+    return resultado, contagem
+
+
+def f(n: int) -> int:
+    """Resolve a recorrência sem executar a recursão exponencial."""
+    anterior, atual = 2, 2
+    for _ in range(2, n + 1):
+        anterior, atual = atual, atual + anterior + 7
+    return atual
+
+
+
+

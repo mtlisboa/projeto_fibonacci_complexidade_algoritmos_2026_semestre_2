@@ -1,4 +1,45 @@
-# Branch genilson_versoes
+# Testes atuais
+
+Execute na raiz, com o ambiente virtual ativado (ou substitua `python` por
+`.\venv\Scripts\python.exe` no PowerShell):
+
+```powershell
+python -m unittest discover -s tests -v
+python -m src.libs.testes
+python -m src.libs.experimento --completo
+```
+
+O primeiro comando executa a suíte atual em `tests/` e retorna código de saída
+1 se houver falhas. Os testes verificam calibração, cinco repetições, mediana, normalização exata,
+restauração do GC, limites de Θ, maior n compartilhado e interrupção em caso
+de contador incorreto. Também conferem a separação das execuções por data/hora
+de Fortaleza e a preservação dos arquivos em execuções no mesmo segundo.
+A coleta deve começar depois que os testes terminarem.
+
+Os testes de gráficos exigem matplotlib e usam o backend Agg, sem abrir janelas.
+Eles gravam PNGs reais em pasta temporária e verificam os valores desenhados,
+a ordenação por n, as unidades, as cores, a validação dos dados e o fechamento
+das figuras, inclusive se a gravação falhar.
+
+Os testes de clientes conferem a seleção por `--client`, os parâmetros enviados
+ao Streamlit e o loop do menu. O AppTest do próprio Streamlit verifica a navegação
+nas quatro áreas, a simulação parametrizada, os limites das recursivas, a coleta,
+a comparação predefinida, a leitura do PDF da raiz e a consulta dos resultados
+após navegar, além dos estados de erro. Os dados criados pelos testes ficam em
+pastas temporárias.
+
+Também é possível executar todos os testes pelos clientes: opção **3** no menu
+de terminal ou botão **Executar testes** no Streamlit. Ambos usam
+`src/libs/testes.py`, que executa a equivalência de `tests/teste_equivalencia.py`
+e a suíte automatizada, exibindo os diagnósticos e preservando os códigos de falha.
+O navegador mantém o resultado na sessão e permite baixar o relatório textual.
+A imagem Docker inclui os testes; reconstrua-a para disponibilizar esta função.
+
+O protocolo e os arquivos gerados estão no [README](README.MD). Abaixo fica
+o histórico do branch, anterior à reorganização em `src/`; seus comandos,
+fórmulas da v6 e observações sobre dependências foram substituídos pelo README.
+
+# Histórico do branch genilson_versoes
 
 Feita a partir do commit `e092b6d` ("fix: correção da contagem") do GitHub.
 As mudanças estão no branch `genilson_versoes`. O `main` continua igual ao GitHub.

@@ -1,5 +1,11 @@
 # Pontos para discutir com o grupo
 
+> Histórico anterior à adequação do experimento ao PDF. Para comandos,
+> fórmulas e decisões atuais, consulte [README.MD](README.MD). A v1 e a v2
+> agora usam memoização; a v3 foi preservada. A v6 usa divisão/resto/comparação
+> (19L+P+8, limite 20L+8); a RAM é detectada automaticamente. Os tempos e ganhos
+> abaixo são da execução antiga. Os resultados atuais ficam em `resultados/`.
+
 Branch `genilson_versoes`, feito a partir do commit `e092b6d` ("fix: correção da contagem").
 O que já foi feito está em `LEIA-ME_TESTES.md`. Aqui ficam só as decisões e o que ainda falta.
 

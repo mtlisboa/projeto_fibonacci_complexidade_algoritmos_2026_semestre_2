@@ -1,0 +1,72 @@
+/* Estilo restrito ao menu lateral; os radios mantem selecao e teclado nativos. */
+.st-key-area {
+    --nav-accent: light-dark(#0072b2, #56b4e9);
+    --nav-on-accent: light-dark(#ffffff, #111827);
+}
+
+.st-key-area [data-testid="stRadioGroup"] {
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.st-key-area [data-testid="stRadioGroup"] > div {
+    width: 100%;
+}
+
+.st-key-area [data-testid="stRadioOption"] {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, currentColor 3%, transparent);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.st-key-area [data-testid="stRadioOption"] > div {
+    width: 100%;
+    gap: 0;
+}
+
+/* Oculta apenas o circulo decorativo, preservando o input acessivel. */
+.st-key-area [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {
+    display: none;
+}
+
+.st-key-area [data-testid="stRadioOption"] p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.st-key-area [data-testid="stRadioOption"]:hover {
+    border-color: var(--nav-accent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.st-key-area [data-testid="stRadioOption"][data-selected="true"] {
+    border-color: var(--nav-accent);
+    background: var(--nav-accent);
+    color: var(--nav-on-accent);
+}
+
+.st-key-area [data-testid="stRadioOption"][data-selected="true"] p {
+    font-weight: 650;
+}
+
+.st-key-area [data-testid="stRadioOption"][data-focus-visible="true"],
+.st-key-area [data-testid="stRadioOption"]:has(input:focus-visible) {
+    outline: 2px solid var(--nav-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-key-area [data-testid="stRadioOption"] {
+        transition: none;
+    }
+}

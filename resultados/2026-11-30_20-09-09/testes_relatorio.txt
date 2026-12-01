@@ -1,0 +1,62 @@
+
+=== Equivalência e contadores ===
+1. v0 confere com os valores conhecidos
+2. Casos de borda [0, 1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 24, 25]: todas as versões iguais à v0
+3. 1.000 n aleatórios (0 a 25): todas as versões iguais à v0
+4. n grandes (26 a 90, 1.000 sorteios + bordas): v4, v5, v6 iguais à v3; v2 igual à v3 até 40; F(50) e F(90) conferem
+5. Contador bate com a f(n) em todas as versões (v0/v1 até 25, v2 até 35, v3 a v6 até 90 e em n = 1.000)
+
+6. Tabela de evolução
+versão | o que mudou            | f(n)             | classe     | f(1.000)    | a menos que a anterior
+----------------------------------------------------------------------------------------------------
+v0     | recursão clássica      | T(n-1)+T(n-2)+7  | Θ(φⁿ)      | 6.330e+209  | —
+v1     | caso base n = 2        | T(n-1)+T(n-2)+8  | Θ(φⁿ)      | 4.615e+209  | 1.714e+209
+v2     | desdobrar recorrência  | T(n-2)+T(n-3)+9  | Θ(1,3247ⁿ) | 1.087e+123  | 4.615e+209
+v3     | iterativo com vetor    | 10n+1            | Θ(n)       | 10.001      | 1.087e+123
+v4     | só 2 variáveis         | 6n               | Θ(n)       | 6.000       | 4.001
+v5     | 2 passos por volta     | 6⌊n/2⌋+9         | Θ(n)       | 3.009       | 2.991
+v6     | fast doubling          | 20L+8 (limite)   | Θ(log n)   | 208         | 2.801
+   (cada versão tem f(1.000) menor que a anterior)
+
+RESULTADO: 10088 verificações; 0 falha(s)
+
+=== Suíte automatizada ===
+test_estado_vazio_e_execucao_com_resultados_persistentes (test_clients.BrowserTest.test_estado_vazio_e_execucao_com_resultados_persistentes) ... 2026-11-30 20:37:20.884 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_falha_dos_testes_substitui_sucesso_anterior (test_clients.BrowserTest.test_falha_dos_testes_substitui_sucesso_anterior) ... 2026-11-30 20:37:24.050 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-30 20:37:24.563 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_falha_no_experimento_exibe_erro_sem_encerrar_aplicacao (test_clients.BrowserTest.test_falha_no_experimento_exibe_erro_sem_encerrar_aplicacao) ... 2026-11-30 20:37:25.106 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_testes_funcionam_sem_resultados_e_persistem_apos_renderizar (test_clients.BrowserTest.test_testes_funcionam_sem_resultados_e_persistem_apos_renderizar) ... 2026-11-30 20:37:25.554 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_browser_lanca_mesmo_python_e_script_com_argumentos_separados (test_clients.ClientesTest.test_browser_lanca_mesmo_python_e_script_com_argumentos_separados) ... ok
+test_main_seleciona_browser_e_encaminha_parametros (test_clients.ClientesTest.test_main_seleciona_browser_e_encaminha_parametros) ... ok
+test_main_seleciona_terminal_e_encaminha_parametros (test_clients.ClientesTest.test_main_seleciona_terminal_e_encaminha_parametros) ... ok
+test_menu_continua_apos_falha_e_aceita_fim_da_entrada (test_clients.ClientesTest.test_menu_continua_apos_falha_e_aceita_fim_da_entrada) ... ok
+test_menu_continua_quando_testes_nao_podem_iniciar (test_clients.ClientesTest.test_menu_continua_quando_testes_nao_podem_iniciar) ... ok
+test_menu_executa_testes_e_volta_ao_menu (test_clients.ClientesTest.test_menu_executa_testes_e_volta_ao_menu) ... ok
+test_menu_repete_alterna_modo_executa_e_sai (test_clients.ClientesTest.test_menu_repete_alterna_modo_executa_e_sai) ... ok
+test_calibracao_nao_entra_nas_cinco_repeticoes (test_experimento.ProtocoloExperimentoTest.test_calibracao_nao_entra_nas_cinco_repeticoes) ... ok
+test_contador_incorreto_impede_medicao (test_experimento.ProtocoloExperimentoTest.test_contador_incorreto_impede_medicao) ... ok
+test_execucoes_separadas_por_horario_local_sem_sobrescrever (test_experimento.ProtocoloExperimentoTest.test_execucoes_separadas_por_horario_local_sem_sobrescrever) ... ok
+test_ganho_usa_maior_n_comum (test_experimento.ProtocoloExperimentoTest.test_ganho_usa_maior_n_comum) ... ok
+test_gc_preservado_em_sucesso_e_excecao (test_experimento.ProtocoloExperimentoTest.test_gc_preservado_em_sucesso_e_excecao) ... ok
+test_mediana_e_normalizacao_correspondem_aos_dados_brutos (test_experimento.ProtocoloExperimentoTest.test_mediana_e_normalizacao_correspondem_aos_dados_brutos) ... ok
+test_theta_respeita_n0_e_a_recorrencia (test_experimento.ProtocoloExperimentoTest.test_theta_respeita_n0_e_a_recorrencia) ... ok
+test_dados_invalidos_rejeitados_antes_de_criar_arquivos (test_graficos.GraficosTest.test_dados_invalidos_rejeitados_antes_de_criar_arquivos) ... ok
+test_figura_fechada_se_gravacao_falhar (test_graficos.GraficosTest.test_figura_fechada_se_gravacao_falhar) ... ok
+test_funcao_antiga_preserva_valores_e_valida_antes_de_exibir (test_graficos.GraficosTest.test_funcao_antiga_preserva_valores_e_valida_antes_de_exibir) ... ok
+test_pngs_com_dados_ordenados_unidades_e_cores_consistentes (test_graficos.GraficosTest.test_pngs_com_dados_ordenados_unidades_e_cores_consistentes) ... ok
+test_cancelamento_encerra_processo_e_libera_bloqueio (test_testes.ExecutorTestesTest.test_cancelamento_encerra_processo_e_libera_bloqueio) ... ok
+test_erro_ao_iniciar_processo_libera_bloqueio (test_testes.ExecutorTestesTest.test_erro_ao_iniciar_processo_libera_bloqueio) ... ok
+test_executa_as_duas_etapas_e_preserva_qualquer_falha (test_testes.ExecutorTestesTest.test_executa_as_duas_etapas_e_preserva_qualquer_falha) ... ok
+test_nao_inicia_testes_durante_outra_execucao (test_testes.ExecutorTestesTest.test_nao_inicia_testes_durante_outra_execucao) ... ok
+test_pasta_tests_ausente_nao_retorna_sucesso (test_testes.ExecutorTestesTest.test_pasta_tests_ausente_nao_retorna_sucesso) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 11.882s
+
+OK
+
+Todos os testes passaram.

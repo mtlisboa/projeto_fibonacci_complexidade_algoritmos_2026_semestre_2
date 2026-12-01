@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    image: fibonacci-web
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - resultados:/app/resultados
+
+volumes:
+  resultados:
+    name: fibonacci-resultados
