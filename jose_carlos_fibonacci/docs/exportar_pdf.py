@@ -139,7 +139,7 @@ def _capa_html(titulo, meta):
 
     principal, _, sub = titulo.partition(" — ")
     linhas = "".join(f"<tr><td>{c}</td><td>{v(c)}</td></tr>" for c in
-                     ("Aluno", "Matrícula (RGM)", "Professor(a)", "Turma", "Disciplina", "Data de entrega"))
+                     ("Aluno", "Matrícula (RGM)", "Integrantes do grupo", "Professor(a)", "Turma", "Disciplina", "Data de entrega"))
     return f"""
 <section class="capa">
   <div class="topo"><b>{v('Instituição')}</b><br>Curso de {v('Curso')}</div>
@@ -369,7 +369,7 @@ def exportar_docx(origem: Path = DOCS / "relatorio.md", destino: Path = DOCS / "
     antes(meta.get("Tema", ""), 10, RGBColor.from_string(DESTAQUE), True, espaco=6)
     antes(principal, 24, azul, True, espaco=6)
     antes(f"{sub} · da recursão clássica ao Fast Doubling", 13, RGBColor(0x4B, 0x55, 0x63), espaco=120)
-    for chave in ("Aluno", "Matrícula (RGM)", "Professor(a)", "Turma", "Disciplina", "Data de entrega"):
+    for chave in ("Aluno", "Matrícula (RGM)", "Integrantes do grupo", "Professor(a)", "Turma", "Disciplina", "Data de entrega"):
         antes(f"{chave}: {meta.get(chave, '')}", 11, espaco=2)
     p = antes(espaco=0)
     p.paragraph_format.space_before = Pt(90)

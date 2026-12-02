@@ -4,6 +4,7 @@
 | --- | --- |
 | **Aluno** | José Carlos da Silva Junior |
 | **Matrícula (RGM)** | 49875574 |
+| **Integrantes do grupo** | Genilson Pereira, José Carlos, Matheus Lira e Matheus Henrique |
 | **Instituição** | UNIPÊ — Centro Universitário de João Pessoa |
 | **Curso** | Ciência da Computação |
 | **Disciplina** | Análise e Complexidade de Algoritmos |
