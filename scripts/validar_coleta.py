@@ -19,7 +19,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
-from src.libs.testes import executar_testes  # noqa: E402
+from src.libs.testes import executar_testes, imprimir  # noqa: E402
 from src.versoes import v0, v1, v2, v3, v4, v5, v6  # noqa: E402
 
 VERSOES = {"v0": v0, "v1": v1, "v2": v2, "v3": v3, "v4": v4, "v5": v5, "v6": v6}
@@ -70,7 +70,7 @@ def main():
     pasta = (args.coleta or coleta_mais_recente()).resolve()
     print(f"Coleta: {pasta}")
 
-    resultado = executar_testes(progresso=print)
+    resultado = executar_testes(progresso=imprimir)
     (pasta / "testes_relatorio_atualizado.txt").write_text(resultado.saida, encoding="utf-8")
     resumo = {e.titulo: e.resumo for e in resultado.etapas}
     equivalencia = resumo.get("Equivalência e contadores", {})
