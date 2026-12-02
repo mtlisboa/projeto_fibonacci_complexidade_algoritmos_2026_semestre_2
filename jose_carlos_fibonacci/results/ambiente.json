@@ -1,0 +1,17 @@
+{
+  "data_hora": "2026-12-02T19:43:08-03:00",
+  "sistema": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+  "distribuicao": "Ubuntu 24.04.5 LTS",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900H",
+  "nucleos_logicos": 20,
+  "ram_gib": 5.8,
+  "python": "3.12.3",
+  "implementacao": "CPython",
+  "relogio": "time.perf_counter_ns",
+  "resolucao_relogio_s": 1e-09,
+  "repeticoes": 7,
+  "aquecimento_descartado": 2,
+  "lote_minimo_ns": 2000000,
+  "modo": "padrao"
+}

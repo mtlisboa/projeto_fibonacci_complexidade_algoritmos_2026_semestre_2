@@ -16,6 +16,7 @@ import argparse
 import csv
 import gc
 import json
+import math
 import os
 import platform
 import statistics
@@ -172,11 +173,29 @@ def _ajustes(linhas):
         ss_res = sum((t - k * f) ** 2 for f, t, _ in uso)
         ss_tot = sum((t - media) ** 2 for _, t, _ in uso)
         razoes = [t / f for f, t, _ in uso]
+        # inclinação de log t × log n (polinomial) e base de t × n (exponencial, v0)
+        xs, ys = [math.log(n) for _, _, n in uso], [math.log(t) for _, t, _ in uso]
+        expoente = _inclinacao(xs, ys)
+        base = math.exp(_inclinacao([n for _, _, n in uso], ys))
         out.append({"versao": v, "n_min": uso[0][2], "n_max": uso[-1][2], "k_ns_por_primitiva": k,
                     "r2": 1 - ss_res / ss_tot if ss_tot else 1.0,
                     "razao_n_min": razoes[0], "razao_n_max": razoes[-1],
-                    "variacao_razao": razoes[-1] / razoes[0]})
+                    "variacao_razao": razoes[-1] / razoes[0],
+                    "expoente_loglog": expoente, "base_exponencial": base})
     return out
+
+
+def _inclinacao(xs, ys):
+    mx, my = statistics.fmean(xs), statistics.fmean(ys)
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+
+
+def recalcular_ajuste(pasta: Path) -> None:
+    """Refaz ajuste.csv a partir de medicoes.csv (sem medir de novo)."""
+    with (pasta / "medicoes.csv").open(encoding="utf-8") as fp:
+        linhas = [{**l, "n": int(l["n"]), "f_n": int(l["f_n"]), "mediana_ns": float(l["mediana_ns"])}
+                  for l in csv.DictReader(fp)]
+    _csv(pasta / "ajuste.csv", _ajustes(linhas))
 
 
 def main(argv=None):

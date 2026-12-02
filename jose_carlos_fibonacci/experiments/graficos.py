@@ -83,7 +83,7 @@ def gerar(pasta: Path = RAIZ / "results") -> list[Path]:
         _linha(ax, v, [(n, t / 1e6) for n, t in pts], nome[v])
     _estilo(ax, "1 · Tempo de execução por versão (mediana de 7 repetições)", "n (escala log)",
             "tempo por chamada (ms, escala log)")
-    _legenda(ax, loc="upper left")
+    _legenda(ax, loc="lower right")
     saidas.append(_salvar(fig, pasta / "grafico1_tempo_por_versao.png"))
 
     # 2. Operações primitivas f(n) (iguais às contadas, conferidas no experimento)
@@ -102,7 +102,7 @@ def gerar(pasta: Path = RAIZ / "results") -> list[Path]:
         _linha(a, v, pts, v)
     _estilo(a, "3a · tempo ÷ f(n): constante se a análise estiver certa", "n (escala log)",
             "ns por primitiva (escala log)")
-    _legenda(a, loc="upper left", ncols=2)
+    _legenda(a, loc="lower right", ncols=2)
     pts = [(n, t / 1e6) for n, t in tempo["v0"]]
     _linha(b, "v0", pts, "v0 medido")
     phi = (1 + 5 ** 0.5) / 2
@@ -132,14 +132,21 @@ def gerar(pasta: Path = RAIZ / "results") -> list[Path]:
     for l in ganho:
         if l["versao"] != "v0":
             g[l["versao"]].append((int(l["n"]), float(l["ganho"])))
+    finais = []
     for v, pts in g.items():
         pts.sort()
         _linha(ax, v, pts, v)
-        ax.annotate(f"{pts[-1][1]:,.0f}×".replace(",", "."), pts[-1], xytext=(6, 0),
-                    textcoords="offset points", va="center", fontsize=9, color=TEXTO)
+        finais.append((pts[-1][1], pts[-1][0], v))
+    # rótulos diretos no último ponto, afastados para não se sobreporem (escala log)
+    y_ant = None
+    for y, x, v in sorted(finais):
+        y_rot = y if y_ant is None else max(y, y_ant * 1.7)
+        ax.annotate(f"{v}: {y:,.0f}×".replace(",", "."), (x, y), xytext=(x + 0.4, y_rot),
+                    va="center", fontsize=9, color=TEXTO)
+        y_ant = y_rot
     _estilo(ax, "5 · Ganho sobre a v0: mediana(v0) ÷ mediana(vk)", "n (escala linear)",
             "vezes mais rápida (escala log)", logx=False)
-    ax.set_xlim(right=ax.get_xlim()[1] + 2)
+    ax.set_xlim(right=ax.get_xlim()[1] + 3.5)
     _legenda(ax, loc="upper left")
     saidas.append(_salvar(fig, pasta / "grafico5_ganho_speedup.png"))
     return saidas
