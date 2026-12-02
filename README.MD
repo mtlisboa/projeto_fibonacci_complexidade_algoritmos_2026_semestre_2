@@ -91,8 +91,8 @@ O hub web tem quatro áreas na barra de navegação lateral:
   `Relatorio-Complexidade-Fibonacci.pdf`.
 - **Testes:** execute a equivalência e a suíte automatizada, consulte os
   diagnósticos e baixe o relatório dos testes. O resultado permanece ao navegar.
-- **Comparação v0–v6:** veja a comparação predefinida, atualizada com uma coleta
-  real de 01/12/2026 às 18:08:39, com v1/v2 usando memória em lista, gráficos,
+- **Comparação v0–v6:** veja a comparação predefinida, uma cópia da coleta
+  completa de 01/12/2026 às 21:24:59 (a mesma do relatório), com gráficos,
   fórmulas e tabelas das sete versões.
   Esses dados ficam em `src/data/comparacao/` e estão disponíveis também em um
   container novo. Selecione **Minhas execuções** para consultar novas coletas.
@@ -350,7 +350,7 @@ em 0..25 (semente 2026), além das bordas. O intervalo mantém viável a referê
 exponencial. Acima dele, v4 é a referência previamente validada: v1–v3, v5 e v6
 são conferidas até 90, com outros 1.000 sorteios e valores conhecidos.
 Os testes atuais ficam em `tests/` e são executados pelo comando `unittest`
-documentado acima. Cada coleta também valida novamente os 576 casos do contador.
+documentado acima. Cada coleta também valida novamente os 575 casos do contador.
 
 Na conclusão, use `ganhos.csv` e as curvas para identificar a maior melhora
 e comparar tempo com primitivas. Custo abstrato unitário não implica duração

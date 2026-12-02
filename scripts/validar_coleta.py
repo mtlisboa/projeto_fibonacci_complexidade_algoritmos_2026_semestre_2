@@ -88,7 +88,7 @@ def main():
         "verificacoes_equivalencia": equivalencia.get("verificacoes", 0),
         "falhas": equivalencia.get("falhas", 0) + suite.get("falhas", 0) + suite.get("erros", 0),
         "totais": {"medianas": medianas, "amostras": n_amostras, "casos_contador": n_contadores},
-        "hashes_sha256": {p.relative_to(RAIZ).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        "hashes_sha256": {p.relative_to(RAIZ).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                           for p in fontes},
     }
     (pasta / "validacao_relatorio_atualizado.json").write_text(

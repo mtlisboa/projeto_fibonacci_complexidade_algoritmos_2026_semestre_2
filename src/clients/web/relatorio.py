@@ -1,4 +1,6 @@
 """Leitura do relatório final já registrado na raiz, sem montagem de documentos."""
+import json
+
 from src.clients.web import RELATORIO
 
 
@@ -12,7 +14,11 @@ def renderizar():
         st.info("O relatório não foi encontrado na raiz do projeto.")
         return
     st.caption(RELATORIO.name)
-    st.caption("Relatório atualizado: v1/v2 com busca linear em listas, cinco gráficos e coleta de 01/12/2026 às 18:08:39. Os registros completos estão em resultados/2026-12-01_18-08-39/.")
+    try:
+        meta = json.loads((RELATORIO.parent / "relatorio/conteudo.json").read_text(encoding="utf-8"))["metadata"]
+        st.caption(f"{meta['integrantes']} · coleta {meta['coleta']}")
+    except (OSError, ValueError, KeyError):
+        pass
     st.download_button("Baixar relatório em PDF", pdf, file_name=RELATORIO.name,
                        mime="application/pdf", key="baixar_relatorio")
     st.pdf(pdf, height=850, key="visualizador_relatorio",
