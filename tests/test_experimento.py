@@ -116,6 +116,8 @@ class ProtocoloExperimentoTest(unittest.TestCase):
                 self.assertEqual(metadados["inicio_local"], "2026-11-30T22:02:03-03:00")
                 self.assertEqual(metadados["inicio_utc"], instante.isoformat())
                 self.assertEqual(metadados["fuso_horario"], "America/Fortaleza")
+                self.assertEqual(metadados["limites_contador"],
+                                 {"v0": 25, "v1_a_v3": 90, "v4_a_v6": [90, 1000]})
             self.assertEqual([chamada.args[2] for chamada in graficos.call_args_list],
                              [primeira, segunda])
 

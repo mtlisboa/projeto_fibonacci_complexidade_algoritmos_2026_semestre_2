@@ -412,7 +412,7 @@ def _executar_experimento(saida, completo, progresso):
                  "n_v0": ns_recursivas,
                  "n_memoizadas": sorted(set(ns_recursivas) | set(NS_ITERATIVAS)),
                  "n_iterativas": sorted(set(ns_recursivas) | set(NS_ITERATIVAS)),
-                 "limites_contador": {"v0": 25, "v1_v2": 90, "v3_a_v6": [90, 1000]},
+                 "limites_contador": {"v0": 25, "v1_a_v3": 90, "v4_a_v6": [90, 1000]},
                  "memoizacao": "lista de pares com busca linear; v1: buscas separadas; v2: reutiliza a posição; novo cache por chamada",
                  "theta_v0": {"c1": C1, "c2": C2, "n0": N0, "g": "phi**n"},
                  "normalizacao": "f(n) exata; f_pior_n registra separadamente o limite da v6"}

@@ -14,25 +14,6 @@ Ele apresenta as cinco etapas do enunciado: análise da v0, seis refatorações 
 antes/depois, testes de correção, experimento e conclusão, com a prova de Θ,
 tabelas, cinco gráficos, registro das árvores e referências.
 
-PDF e DOCX são gerados a partir de uma coleta, sempre com o código atual. Os
-números, o modo (rápido ou completo) e o maior n comparado vêm da própria coleta.
-Para gerar de novo:
-
-```powershell
-.\venv\Scripts\python.exe -m pip install -r requirements-relatorio.txt
-.\venv\Scripts\python.exe -m src.libs.experimento --completo
-.\venv\Scripts\python.exe scripts\validar_coleta.py
-.\venv\Scripts\python.exe scripts\preparar_conteudo_relatorio.py
-.\venv\Scripts\python.exe scripts\gerar_relatorio.py
-.\venv\Scripts\python.exe scripts\validar_relatorio.py
-```
-
-`validar_coleta.py` roda os testes e audita a coleta mais recente (medianas,
-f(n) do código atual e contadores), gravando `testes_relatorio_atualizado.txt` e
-`validacao_relatorio_atualizado.json` na pasta dela. O preparador só aceita uma
-coleta validada; o renderizador usa o mesmo `relatorio/conteudo.json` para o PDF
-e o DOCX, e `validar_relatorio.py` confere se todo o conteúdo apareceu nos dois.
-
 ## Como executar
 
 Na raiz do repositório, no PowerShell, com o ambiente virtual existente:
@@ -297,10 +278,13 @@ uma coisa só:
 - **v3:** as chaves da memória são sempre 0, 1, ..., n, então a posição de F(k) é o
   próprio k. A busca sequencial é desnecessária e vira acesso direto `memoria[k]`.
   A recursão e a ordem de cálculo continuam as da v2.
-- **v4:** a v3 grava as posições 1, 0, 2, 3, ..., n−1 na volta da recursão; a v4
-  grava 1, 2, ..., n na mesma ordem crescente, com um laço. Mesmos subproblemas,
-  mesma recorrência e mesma memória: sai só a pilha de chamadas. O teste
-  `test_v4_preenche_o_vetor_na_mesma_ordem_da_v3` confere isso.
+- **v4:** substitui a memoização recursiva pela tabulação, mantendo a recorrência
+  de Fibonacci e o cálculo crescente dos termos não triviais. As gravações não são
+  idênticas: a v3 grava 1, 0, 2, ..., n−1 e devolve F(n) sem armazená-lo; a v4
+  inicializa o vetor com zeros e grava 1, 2, ..., n, incluindo F(n).
+  O teste `test_v3_v4_registram_gravacoes_e_diferencas` observa as escritas
+  executadas pelas duas implementações. A classificação como melhoria interna
+  considera a continuidade da programação dinâmica, não uma identidade dos rastros.
 - **v5:** para F(i) só são necessários F(i−1) e F(i−2); o vetor vira duas variáveis.
 
 A v6 usa F(2k)=F(k)(2F(k+1)−F(k)) e F(2k+1)=F(k)²+F(k+1)².

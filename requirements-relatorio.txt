@@ -1,5 +1,0 @@
-# Dependências extras só para gerar e validar o relatório (PDF e DOCX).
-# Instale com: python -m pip install -r requirements-relatorio.txt
-reportlab==5.0.1
-python-docx==1.2.0
-pymupdf==2.2
