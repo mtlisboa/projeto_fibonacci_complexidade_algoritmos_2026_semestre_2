@@ -68,6 +68,38 @@ def _salvar(fig, caminho):
     return caminho
 
 
+PHI = (1 + 5 ** 0.5) / 2
+C1, C2, N0 = 1, 9, 1  # prova no relatório (§4.1): φⁿ <= f(n) <= 9φⁿ para n >= 1
+
+
+def tabela_theta_v0(ns=(1, 2, 3, 5, 10, 15, 20, 25, 30)):
+    from src.versoes import v0
+    return [{"n": n, "c1_g": C1 * PHI ** n, "f_n": v0.f(n), "c2_g": C2 * PHI ** n} for n in ns]
+
+
+def _grafico_theta_v0(pasta: Path) -> Path:
+    """Etapa 1: c1·g(n) <= f(n) <= c2·g(n), g(n) = φⁿ, para n >= n0."""
+    linhas = tabela_theta_v0()
+    with (pasta / "theta_v0.csv").open("w", newline="", encoding="utf-8") as fp:
+        w = csv.DictWriter(fp, fieldnames=list(linhas[0]), lineterminator="\n")
+        w.writeheader()
+        for l in linhas:
+            w.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in l.items()})
+    from src.versoes import v0
+    xs = list(range(1, 31))
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.plot(xs, [C2 * PHI ** n for n in xs], color="#6a4ce2", linewidth=2, linestyle="--",
+            label=f"c₂·φⁿ  (c₂ = {C2})")
+    ax.plot(xs, [v0.f(n) for n in xs], color="#257de0", linewidth=2, marker="o", markersize=5,
+            markeredgecolor="white", label="f(n) = 9·F(n+1) − 7  (contagem da v0)")
+    ax.plot(xs, [C1 * PHI ** n for n in xs], color="#f47230", linewidth=2, linestyle=":",
+            label=f"c₁·φⁿ  (c₁ = {C1})")
+    _estilo(ax, f"0 · v0: c₁·φⁿ ≤ f(n) ≤ c₂·φⁿ para n ≥ n₀ = {N0}  ⇒  f(n) ∈ Θ(φⁿ)",
+            "n (escala linear)", "primitivas (escala log)", logx=False)
+    _legenda(ax, loc="upper left")
+    return _salvar(fig, pasta / "grafico0_theta_v0.png")
+
+
 def gerar(pasta: Path = RAIZ / "results") -> list[Path]:
     from src.api import VERSOES
     med = _ler(pasta / "medicoes.csv")
@@ -75,7 +107,7 @@ def gerar(pasta: Path = RAIZ / "results") -> list[Path]:
     tempo = _series(med, "mediana_ns")
     fn = _series(med, "f_n")
     nome = {v: f"{v} · {m.TITULO} — {m.CLASSE_TEMPO}" for v, m in VERSOES.items()}
-    saidas = []
+    saidas = [_grafico_theta_v0(pasta)]
 
     # 1. Tempo por versão (cada uma em sua faixa de n)
     fig, ax = plt.subplots(figsize=(10, 6))
