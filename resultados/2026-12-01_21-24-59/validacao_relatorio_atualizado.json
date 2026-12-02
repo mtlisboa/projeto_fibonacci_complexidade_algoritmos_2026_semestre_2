@@ -1,0 +1,24 @@
+{
+  "coleta": "resultados/2026-12-01_21-24-59",
+  "data_validacao": "2026-12-01T21:31:59.392962-03:00",
+  "codigo_saida": 0,
+  "problemas": [],
+  "testes_unittest": 54,
+  "verificacoes_equivalencia": 12345,
+  "falhas": 0,
+  "totais": {
+    "medianas": 86,
+    "amostras": 430,
+    "casos_contador": 575
+  },
+  "hashes_sha256": {
+    "src/versoes/v0.py": "42ddc1a57ad1d53babce1c3aa7fa4d8fa634386f47a154199102ad9f3037c3e4",
+    "src/versoes/v1.py": "bf434aeb2447f4d6907b978f65ff94d062f53bfd029fb91f3d78870168c63344",
+    "src/versoes/v2.py": "0ee1bb59f62ea67713df6b273ca9fdb51d6d00cc363ff16c7191918fdfd3e132",
+    "src/versoes/v3.py": "5baa1a71c1e01a55f103bf35793d538d035ebae7c108fa273bb4cd9639e23a88",
+    "src/versoes/v4.py": "743b1a19705f81ea75cb7ce799b8e2073562b231fda7af3e2ec82f6178bef2e3",
+    "src/versoes/v5.py": "502589c68e4bdedc020a1ba5ad83c362db16866085a53d08b9df02dc412fa4cd",
+    "src/versoes/v6.py": "7e99840ac3f7347284e1bb9941054b8c88e83730d9907b35101a331d30e4dc10",
+    "src/libs/experimento.py": "af4cb4c4c036011865c842b5ee3bbf4e8dce8542ddaad811c95378b8f11f6590"
+  }
+}

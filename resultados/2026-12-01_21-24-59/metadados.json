@@ -1,0 +1,75 @@
+{
+  "inicio_utc": "2026-12-02T00:24:59.201446+00:00",
+  "inicio_local": "2026-12-01T21:24:59.201446-03:00",
+  "fuso_horario": "America/Fortaleza",
+  "fim_utc": "2026-12-02T00:27:46.213112+00:00",
+  "modo": "completo",
+  "maquina": {
+    "processador": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "memoria_ram_bytes": 17025167360,
+    "sistema": "Windows 10 (10.0.19045)",
+    "python": "3.14.7 (CPython)",
+    "arquitetura": "AMD64",
+    "nucleos_logicos": 12
+  },
+  "repeticoes": 5,
+  "alvo_calibracao_s": 0.02,
+  "relogio": "time.perf_counter",
+  "gc_durante_lote": false,
+  "n_v0": [
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    38,
+    40
+  ],
+  "n_memoizadas": [
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    38,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90
+  ],
+  "n_iterativas": [
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    38,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90
+  ],
+  "limites_contador": {
+    "v0": 25,
+    "v1_v2": 90,
+    "v3_a_v6": [
+      90,
+      1000
+    ]
+  },
+  "memoizacao": "lista de pares com busca linear; v1: buscas separadas; v2: reutiliza a posição; novo cache por chamada",
+  "theta_v0": {
+    "c1": 3,
+    "c2": 9,
+    "n0": 2,
+    "g": "phi**n"
+  },
+  "normalizacao": "f(n) exata; f_pior_n registra separadamente o limite da v6"
+}

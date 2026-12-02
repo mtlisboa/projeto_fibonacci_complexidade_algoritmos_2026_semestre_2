@@ -2,10 +2,11 @@
   "metadata": {
     "titulo": "Análise, refatoração e avaliação experimental de Fibonacci",
     "subtitulo": "Complexidade de Algoritmos · Tema 7 · Versões v0 a v6 · 2026.2",
-    "coleta": "resultados/2026-12-01_18-08-39 · 01/12/2026 às 18:08:39 · modo rápido",
+    "integrantes": "Integrantes: Genilson Pereira, José Carlos, Matheus Lira e Matheus Henrique",
+    "coleta": "resultados/2026-12-01_21-24-59 · 01/12/2026 às 21:24:59 · modo completo",
     "data_atualizacao": "01/12/2026",
-    "resumo": "Sete implementações, seis refatorações cumulativas e cinco gráficos. A memória em listas de v1/v2 tem custo quadrático; v3–v5 usam cálculo linear e v6 aplica fast doubling. Ganho observado v0→v6 em n=32: 332.783,98 vezes.",
-    "validacao": "52 testes automatizados e 12.347 verificações sem falhas. Coleta auditada: 98 medianas, 490 amostras e 576 casos de contador. Disciplina e orientação do enunciado: Prof. Dr. Leonardo Angelo · Ciência da Computação."
+    "resumo": "Sete implementações, seis refatorações cumulativas e cinco gráficos. A memória em listas de v1/v2 tem custo quadrático; v3 troca a busca pelo acesso direto, v4–v5 calculam sem recursão em tempo linear e v6 aplica fast doubling. Ganho observado v0→v6 em n=40: 15.878.554,57 vezes.",
+    "validacao": "54 testes automatizados e 12.345 verificações sem falhas. Coleta auditada: 86 medianas, 430 amostras e 575 casos de contador. Disciplina e orientação do enunciado: Prof. Dr. Leonardo Angelo · Ciência da Computação."
   },
   "blocks": [
     {
@@ -38,7 +39,7 @@
         ],
         [
           "2. Refatorações",
-          "Memoização com busca linear; eliminação de buscas redundantes; tabulação; redução de memória; dois passos por volta; fast doubling."
+          "Memoização com busca linear; eliminação da busca repetida; acesso direto; tabulação; redução de memória; fast doubling."
         ],
         [
           "3. Correção",
@@ -73,11 +74,11 @@
     },
     {
       "type": "p",
-      "text": "Os resultados de tempo pertencem exclusivamente à coleta resultados/2026-12-01_18-08-39, iniciada em 01/12/2026 às 18:08:39, no modo rápido. Ela contém 98 medianas e 490 amostras. Os testes foram reexecutados na atualização: 52 testes e 12.347 verificações, sem falhas [2–4]."
+      "text": "Os resultados de tempo pertencem exclusivamente à coleta resultados/2026-12-01_21-24-59, iniciada em 01/12/2026 às 21:24:59, no modo completo. Ela contém 86 medianas e 430 amostras. Os testes foram reexecutados sobre o código desta versão: 54 testes e 12.345 verificações, sem falhas [2–4]."
     },
     {
       "type": "note",
-      "text": "Nesta revisão, v1 e v2 usam listas de pares com busca sequencial real. As antigas versões com casos base/identidade algébrica ou dicionários não descrevem o código atual. A coleta é rápida: v0 termina em n=32, sem extrapolação dos tempos até 40 ou 90."
+      "text": "Na v0, a coleta vai até n=40; as demais versões vão até n=90. Não há extrapolação de tempos para entradas que não foram medidas."
     },
     {
       "type": "pagebreak",
@@ -309,7 +310,7 @@
     {
       "type": "figure",
       "text": "",
-      "path": "resultados/2026-12-01_18-08-39/grafico_theta_v0.png",
+      "path": "resultados/2026-12-01_21-24-59/grafico_theta_v0.png",
       "caption": "Figura 1 — Limites de Θ da v0. Eixo vertical logarítmico. Fonte: theta_v0.csv. A prova é a indução; a tabela e a figura ilustram as desigualdades.",
       "max_height": 240
     },
@@ -323,7 +324,7 @@
     },
     {
       "type": "p",
-      "text": "A sequência v0→v1→v2→v3→v4→v5→v6 mantém a saída F(n). A v1 introduz programação dinâmica por memoização; v2–v5 refinam essa estratégia; v6 passa ao fast doubling. Não se exige mudança de classe a cada passo: uma redução de constantes também conta [1, p. 2]."
+      "text": "A sequência v0→v1→v2→v3→v4→v5→v6 mantém a saída F(n). A v1 introduz programação dinâmica por memoização; v2–v5 refinam essa estratégia, cada uma mudando uma única coisa; v6 passa ao fast doubling. Não se exige mudança de classe a cada passo: uma redução de constantes também conta [1, p. 2]."
     },
     {
       "type": "table",
@@ -341,23 +342,23 @@
         ],
         [
           "v1→v2",
-          "Reutilizar a posição encontrada",
-          "Melhoria interna"
+          "Não repetir a busca: reutilizar a posição encontrada",
+          "Melhoria interna (trabalho repetido)"
         ],
         [
           "v2→v3",
-          "Calcular a recorrência de baixo para cima",
-          "Melhoria da programação dinâmica"
+          "Trocar a busca sequencial pelo acesso direto memoria[k]",
+          "Melhoria interna (busca desnecessária)"
         ],
         [
           "v3→v4",
-          "Guardar apenas os dois termos necessários",
-          "Melhoria interna"
+          "Preencher o mesmo vetor com um laço, sem recursão",
+          "Melhoria interna (mesma ordem de cálculo)"
         ],
         [
           "v4→v5",
-          "Executar dois passos por volta",
-          "Melhoria interna"
+          "Guardar apenas os dois termos necessários",
+          "Melhoria interna (variáveis locais)"
         ],
         [
           "v5→v6",
@@ -366,15 +367,15 @@
         ]
       ],
       "widths": [
-        0.17,
-        0.43,
-        0.4
+        0.14,
+        0.48,
+        0.38
       ],
       "caption": ""
     },
     {
       "type": "p",
-      "text": "A classificação de v2→v3 é metodológica: memoização e tabulação resolvem os mesmos subproblemas pela mesma recorrência. A v3 altera a ordem e a representação, eliminando recursão e busca linear. O enunciado não define expressamente essa fronteira; se tabulação for considerada outra estratégia pelo avaliador, a contagem passa a três. A justificativa precisa acompanhar a entrega, sem presumir aprovação prévia."
+      "text": "A passagem da memoização para a tabulação foi dividida em dois passos para que cada um mude uma única coisa. Na v3, as chaves da memória são sempre 0, 1, …, n; a posição de F(k) é o próprio k, e a busca sequencial torna-se desnecessária. A recursão, a ordem de cálculo e os subproblemas continuam os da v2. Na v4, sai apenas a pilha de chamadas: a v3 já preenche o vetor de baixo para cima, gravando as posições 1, 0, 2, 3, …, n−1 na volta da recursão, e a v4 grava 1, 2, …, n na mesma ordem crescente, com um laço. Mesmos subproblemas, mesma recorrência, mesma memória e mesma ordem — por isso a classificamos como melhoria do próprio algoritmo, e não como nova estratégia. A ordem de escrita é conferida automaticamente pelo teste test_v4_preenche_o_vetor_na_mesma_ordem_da_v3."
     },
     {
       "type": "table",
@@ -406,21 +407,21 @@
         ],
         [
           "v3",
+          "2 se n<=1; 19n-5 caso contrário",
+          "Θ(n)",
+          "18.995"
+        ],
+        [
+          "v4",
           "2 se n<=1; 10n+1 caso contrário",
           "Θ(n)",
           "10.001"
         ],
         [
-          "v4",
+          "v5",
           "2 se n<=1; 6n caso contrário",
           "Θ(n)",
           "6.000"
-        ],
-        [
-          "v5",
-          "6*floor(n/2)+9",
-          "Θ(n)",
-          "3.009"
         ],
         [
           "v6",
@@ -632,23 +633,86 @@
     },
     {
       "type": "h2",
-      "text": "2.3 v3 — tabulação com vetor"
+      "text": "2.3 v3 — acesso direto à memória"
     },
     {
       "type": "p",
-      "text": "A v3 transforma a programação dinâmica sob demanda em preenchimento de baixo para cima. Cada F(i) é calculado uma vez em um vetor indexado, eliminando buscas sequenciais e chamadas recursivas."
+      "text": "Na v2, a memória guarda pares (k, F(k)) e precisa ser percorrida para achar um índice. Mas as chaves são sempre 0, 1, …, n: a posição de F(k) pode ser o próprio k. A v3 troca a lista de pares por um vetor de n+1 posições, em que memoria[k] guarda F(k) e −1 marca “ainda não calculado”. A busca sequencial deixa de ser necessária; a recursão, a ordem de cálculo e os subproblemas continuam os da v2."
     },
     {
       "type": "h2",
-      "text": "Antes · v2: consultar ou calcular cada dependência"
+      "text": "Antes · v2: procurar a posição do termo"
     },
     {
       "type": "code",
-      "text": "indice = _buscar_indice(n - 1, memoria)\nif indice >= 0:\n    anterior = memoria[indice][1]\nelse:\n    anterior = _fib_memoria(n - 1, memoria)\n    memoria.append((n - 1, anterior))\n# O mesmo processo e aplicado a n - 2."
+      "text": "indice = _buscar_indice(n - 1, memoria)\nif indice >= 0:\n    anterior = memoria[indice][1]\nelse:\n    anterior = _fib_memoria(n - 1, memoria)\n    memoria.append((n - 1, anterior))"
     },
     {
       "type": "h2",
       "text": "Depois · v3"
+    },
+    {
+      "type": "code",
+      "text": "def fib(n: int) -> int:\n    if n <= 1:\n        return n\n    memoria = [-1] * (n + 1)\n    return _fib_memoria(n, memoria)\n\ndef _fib_memoria(n: int, memoria: list[int]) -> int:\n    if n <= 1:\n        return n\n    if memoria[n - 1] >= 0:\n        anterior = memoria[n - 1]\n    else:\n        anterior = _fib_memoria(n - 1, memoria)\n        memoria[n - 1] = anterior\n    if memoria[n - 2] >= 0:\n        penultimo = memoria[n - 2]\n    else:\n        penultimo = _fib_memoria(n - 2, memoria)\n        memoria[n - 2] = penultimo\n    return anterior + penultimo"
+    },
+    {
+      "type": "p",
+      "text": "Correção: memoria[k] só deixa de ser −1 quando recebe F(k), calculado pela mesma recorrência; como F(k)≥0, o marcador −1 nunca se confunde com um valor válido. Ler memoria[k] devolve exatamente o valor que a v2 encontraria no par (k, F(k))."
+    },
+    {
+      "type": "p",
+      "text": "Contagem: a preparação custa n+6 (teste inicial; criação de [−1]*(n+1), n+3, como na criação do vetor da v4; chamada e return, 2). No auxiliar, o caso base custa 2. Cada chamada com n≥3 custa 18 mais a recursão: teste inicial 1; consulta de n−1 (subtração, acesso, comparação) 3; termo ausente, chamada/atribuição 3 e gravação 3; consulta de n−2, 3; termo presente, leitura 3; soma e return 2. Em n=2 os dois termos faltam: T(2)=25. Logo o auxiliar custa 18n−11, e f₃(n)=19n−5 para n≥2 (2 para n≤1). Tempo Θ(n), espaço Θ(n)."
+    },
+    {
+      "type": "p",
+      "text": "A diferença é f₂(n)−f₃(n)=2n²+7n−12 para n≥3 (em n=2, 47 contra 33). A classe cai de Θ(n²) para Θ(n): é esta mudança que elimina a busca sequencial. Em n=1.000, a contagem cai de 2.025.983 para 18.995: 2.006.988 primitivas a menos."
+    },
+    {
+      "type": "pagebreak",
+      "text": ""
+    },
+    {
+      "type": "h2",
+      "text": "2.4 v4 — tabulação: o mesmo vetor, sem recursão"
+    },
+    {
+      "type": "p",
+      "text": "A v3 já calcula de baixo para cima: a recursão só desce até n=2 e, na volta, grava as posições na ordem crescente. A v4 faz as mesmas gravações, na mesma ordem, com um laço — sai apenas a pilha de chamadas."
+    },
+    {
+      "type": "table",
+      "text": "",
+      "headers": [
+        "Versão",
+        "Ordem em que o vetor é gravado (n=10)"
+      ],
+      "rows": [
+        [
+          "v3 (recursiva)",
+          "1, 0, 2, 3, 4, 5, 6, 7, 8, 9 — F(10) é devolvido sem ser gravado"
+        ],
+        [
+          "v4 (laço)",
+          "1, 2, 3, 4, 5, 6, 7, 8, 9, 10 — a posição 0 já nasce com 0"
+        ]
+      ],
+      "widths": [
+        0.24,
+        0.76
+      ],
+      "caption": ""
+    },
+    {
+      "type": "h2",
+      "text": "Antes · v3: cálculo recursivo sobre o vetor"
+    },
+    {
+      "type": "code",
+      "text": "def _fib_memoria(n: int, memoria: list[int]) -> int:\n    if n <= 1:\n        return n\n    if memoria[n - 1] >= 0:\n        anterior = memoria[n - 1]\n    else:\n        anterior = _fib_memoria(n - 1, memoria)\n        memoria[n - 1] = anterior\n    if memoria[n - 2] >= 0:\n        penultimo = memoria[n - 2]\n    else:\n        penultimo = _fib_memoria(n - 2, memoria)\n        memoria[n - 2] = penultimo\n    return anterior + penultimo"
+    },
+    {
+      "type": "h2",
+      "text": "Depois · v4"
     },
     {
       "type": "code",
@@ -660,11 +724,11 @@
     },
     {
       "type": "p",
-      "text": "Para n≥2: teste inicial 1; criação de [0]*(n+1), n+3; f[1]=1, 2; i=2, 1; testes do while, n; soma/acessos/atribuição, 7(n−1); incrementos, n−1; retorno, 2. Total f₃(n)=10n+1; para n≤1, custo 2. Tempo Θ(n), espaço Θ(n)."
+      "text": "Para n≥2: teste inicial 1; criação de [0]*(n+1), n+3; f[1]=1, 2; i=2, 1; testes do while, n; soma/acessos/atribuição, 7(n−1); incrementos, n−1; retorno, 2. Total f₄(n)=10n+1; para n≤1, custo 2. Tempo Θ(n), espaço Θ(n)."
     },
     {
       "type": "p",
-      "text": "Para n≥3, f₂(n)−f₃(n)=2n²+16n−18. A redução também vale em n=2: 47−21=26. Em n=1.000, a contagem cai de 2.025.983 para 10.001: 2.015.982 primitivas a menos."
+      "text": "A diferença é f₃(n)−f₄(n)=9n−6, positiva para n≥2: a recursão custava uma chamada, um teste de caso base e as consultas a cada termo. Em n=1.000, a contagem cai de 18.995 para 10.001: 8.994 primitivas a menos."
     },
     {
       "type": "pagebreak",
@@ -672,15 +736,15 @@
     },
     {
       "type": "h2",
-      "text": "2.4 v4 — guardar somente dois termos"
+      "text": "2.5 v5 — guardar somente dois termos"
     },
     {
       "type": "p",
-      "text": "Para obter F(i), só são necessários F(i−2) e F(i−1). A v4 substitui o vetor inteiro por duas variáveis e um temporário, mantendo o cálculo sequencial da v3."
+      "text": "Para obter F(i), só são necessários F(i−2) e F(i−1). A v5 substitui o vetor inteiro por duas variáveis e um temporário, mantendo o cálculo sequencial da v4."
     },
     {
       "type": "h2",
-      "text": "Antes · v3: estado no vetor"
+      "text": "Antes · v4: estado no vetor"
     },
     {
       "type": "code",
@@ -688,7 +752,7 @@
     },
     {
       "type": "h2",
-      "text": "Depois · v4"
+      "text": "Depois · v5"
     },
     {
       "type": "code",
@@ -700,51 +764,11 @@
     },
     {
       "type": "p",
-      "text": "O teste inicial custa 1; as três atribuições iniciais, 3; os testes do while, n; o corpo, 5(n−1); o retorno, 1. Total f₄(n)=6n para n≥2 e 2 para n≤1. A diferença para v3 é 4n+1, positiva para n≥2. Em n=1.000, há 4.001 primitivas a menos: 10.001→6.000."
+      "text": "O teste inicial custa 1; as três atribuições iniciais, 3; os testes do while, n; o corpo, 5(n−1); o retorno, 1. Total f₅(n)=6n para n≥2 e 2 para n≤1. A diferença para v4 é 4n+1, positiva para n≥2. Em n=1.000, há 4.001 primitivas a menos: 10.001→6.000."
     },
     {
       "type": "p",
       "text": "O tempo continua Θ(n). O espaço auxiliar passa de Θ(n) posições para Θ(1) variáveis no modelo unitário. O tamanho em bits dos valores de Fibonacci continua crescendo com n."
-    },
-    {
-      "type": "pagebreak",
-      "text": ""
-    },
-    {
-      "type": "h2",
-      "text": "2.5 v5 — dois passos por iteração"
-    },
-    {
-      "type": "p",
-      "text": "A v5 desenrola o laço: atualiza o par duas vezes por volta e elimina o temporário c. O trabalho de somar os termos continua sequencial, com menos testes, incrementos e atribuições de controle."
-    },
-    {
-      "type": "h2",
-      "text": "Antes · v4: um passo"
-    },
-    {
-      "type": "code",
-      "text": "while i <= n:\n    c = a + b\n    a = b\n    b = c\n    i += 1"
-    },
-    {
-      "type": "h2",
-      "text": "Depois · v5"
-    },
-    {
-      "type": "code",
-      "text": "def fib(n: int) -> int:\n    a = 0\n    b = 1\n    m = n // 2\n    i = 0\n    while i < m:\n        a = a + b\n        b = a + b\n        i += 1\n    if n % 2 == 0:\n        return a\n    return b"
-    },
-    {
-      "type": "p",
-      "text": "Invariante: antes da volta i, a=F(2i) e b=F(2i+1). Depois de a=a+b, a=F(2i+2); depois de b=a+b, b=F(2i+3). Ao terminar m=⌊n/2⌋ voltas, a=F(2m) e b=F(2m+1). A paridade de n seleciona o termo correto, inclusive n=0 e n=1."
-    },
-    {
-      "type": "p",
-      "text": "A preparação custa 5; os testes, m+1; o corpo, 5m; a seleção final com return, 3. Total f₅(n)=6⌊n/2⌋+9. Tempo Θ(n), espaço auxiliar Θ(1) variáveis. Em n=1.000: 6.000→3.009, redução de 2.991 primitivas."
-    },
-    {
-      "type": "p",
-      "text": "A redução em relação à v4 vale para n≥3. Para n≥2, f₄−f₅=3n−9 se n é par e 3n−6 se n é ímpar. Em n=0,1,2, a remoção da saída imediata aumenta o custo; isso é declarado, em vez de tratar os casos pequenos como ganho."
     },
     {
       "type": "pagebreak",
@@ -764,7 +788,7 @@
     },
     {
       "type": "code",
-      "text": "while i < m:\n    a = a + b\n    b = a + b\n    i += 1"
+      "text": "while i <= n:\n    c = a + b\n    a = b\n    b = c\n    i += 1"
     },
     {
       "type": "h2",
@@ -839,7 +863,7 @@
     },
     {
       "type": "p",
-      "text": "No modelo unitário, tempo Θ(log n), espaço auxiliar Θ(1) variáveis. Em n=1.000, a evolução usa 3.009→208, redução conservadora de 2.801 primitivas; usando o custo exato 204, a redução é 2.805. Um limiar suficiente para f₆(n)<f₅(n) é n≥40, inclusive ao comparar o envelope 20L+8."
+      "text": "No modelo unitário, tempo Θ(log n), espaço auxiliar Θ(1) variáveis. Em n=1.000, a evolução usa 6.000→208, redução conservadora de 5.792 primitivas. Um limiar suficiente para f₆(n)<f₅(n) é n≥19, inclusive ao comparar o envelope 20L+8."
     },
     {
       "type": "table",
@@ -863,22 +887,22 @@
         [
           "v2→v3",
           "n≥2",
-          "2.015.982"
+          "2.006.988"
         ],
         [
           "v3→v4",
           "n≥2",
-          "4.001"
+          "8.994"
         ],
         [
           "v4→v5",
-          "n≥3",
-          "2.991"
+          "n≥2",
+          "4.001"
         ],
         [
           "v5→v6",
-          "n≥40",
-          "2.801 (envelope)"
+          "n≥19",
+          "5.792 (envelope)"
         ]
       ],
       "widths": [
@@ -902,7 +926,7 @@
     },
     {
       "type": "p",
-      "text": "Acima de 25, usa-se a v3 previamente validada como referência: v1, v2, v4, v5 e v6 são verificadas em 1.000 sorteios de 26 a 90, seis bordas maiores e valores conhecidos. Isso complementa a comparação direta, sem afirmar que a v0 foi executada para todos os n grandes."
+      "text": "Acima de 25, usa-se a v4 previamente validada como referência: v1, v2, v3, v5 e v6 são verificadas em 1.000 sorteios de 26 a 90, seis bordas maiores e valores conhecidos. Isso complementa a comparação direta, sem afirmar que a v0 foi executada para todos os n grandes."
     },
     {
       "type": "table",
@@ -926,7 +950,7 @@
         ],
         [
           "Memória",
-          "Lista realmente percorrida, posição reutilizada na v2, isolamento entre chamadas e entradas até n=500"
+          "Lista realmente percorrida (v1/v2), posição reutilizada na v2, acesso direto na v3, mesma ordem de gravação em v3 e v4, isolamento entre chamadas e entradas até n=500"
         ],
         [
           "Árvores",
@@ -945,7 +969,7 @@
     },
     {
       "type": "h2",
-      "text": "3.1 Resultado da atualização"
+      "text": "3.1 Resultado da validação"
     },
     {
       "type": "table",
@@ -957,15 +981,15 @@
       "rows": [
         [
           "Equivalência, contadores e evolução",
-          "12.347 verificações; 0 falhas"
+          "12.345 verificações; 0 falhas"
         ],
         [
           "Suíte automatizada",
-          "52 testes; todos aprovados"
+          "54 testes; todos aprovados"
         ],
         [
           "Auditoria dos CSVs",
-          "Medianas, fórmulas, normalização e ganhos consistentes"
+          "Medianas recalculadas, f(n) do código atual e contadores consistentes"
         ],
         [
           "Código de saída combinado",
@@ -973,7 +997,7 @@
         ],
         [
           "Data da validação",
-          "01/12/2026 às 19:18:10 (UTC-03:00)"
+          "01/12/2026 às 21:31:59 (UTC−03:00)"
         ]
       ],
       "widths": [
@@ -984,7 +1008,7 @@
     },
     {
       "type": "p",
-      "text": "Evidências: resultados/2026-12-01_18-08-39/testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json. O segundo arquivo registra os hashes SHA-256 das fontes e os resultados da auditoria [4]."
+      "text": "Evidências: resultados/2026-12-01_21-24-59/testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json, gerados por scripts/validar_coleta.py. O segundo arquivo registra os hashes SHA-256 do código e os resultados da auditoria [4]."
     },
     {
       "type": "pagebreak",
@@ -1000,7 +1024,7 @@
     },
     {
       "type": "code",
-      "text": "from src.versoes import v2\nfrom src.libs.arvore_estructure import NodeFib, exibir_arvore\n\nraiz = NodeFib(5)\nresultado = v2.fib_registrado_three(5, raiz)\nexibir_arvore(raiz)"
+      "text": "from src.versoes import v3\nfrom src.libs.arvore_estructure import NodeFib, exibir_arvore\n\nraiz = NodeFib(5)\nresultado = v3.fib_registrado_three(5, raiz)\nexibir_arvore(raiz)"
     },
     {
       "type": "table",
@@ -1015,16 +1039,12 @@
           "Árvore das chamadas recursivas; cada dependência gera outra chamada."
         ],
         [
-          "v1 e v2",
-          "Cálculos recursivos e consultas ao cache. Valores reutilizados aparecem como folhas, sem recomputar suas dependências."
+          "v1, v2 e v3",
+          "Cálculos recursivos e consultas à memória. Valores reutilizados aparecem como folhas, sem recomputar suas dependências."
         ],
         [
-          "v3 e v4",
+          "v4 e v5",
           "Histórico das somas: a etapa anterior fica à esquerda e o outro termo já calculado fica em uma folha à direita."
-        ],
-        [
-          "v5",
-          "Histórico dos dois avanços do par por volta."
         ],
         [
           "v6",
@@ -1039,7 +1059,7 @@
     },
     {
       "type": "p",
-      "text": "As estruturas das versões iterativas são históricos de estados/cálculos, e não pilhas de chamadas recursivas. O exibidor legado usa o texto “CRIAÇÃO DA PILHA”, mas esse rótulo não muda o significado do registro. Criar e guardar nós acrescenta tempo e memória: as conclusões Θ(1) de espaço para fib de v4–v6 não se aplicam automaticamente aos espelhos que guardam o histórico."
+      "text": "As estruturas das versões iterativas são históricos de estados/cálculos, e não pilhas de chamadas recursivas. Criar e guardar nós acrescenta tempo e memória: as conclusões Θ(1) de espaço para fib de v5–v6 não se aplicam automaticamente aos espelhos que guardam o histórico."
     },
     {
       "type": "p",
@@ -1063,31 +1083,31 @@
       "rows": [
         [
           "Processador",
-          "AMD Ryzen 7 5700U with Radeon Graphics"
+          "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz"
         ],
         [
           "RAM física acessível ao sistema",
-          "9,85 GiB (10.575.405.056 bytes)"
+          "15,86 GiB (17.025.167.360 bytes)"
         ],
         [
           "Sistema reportado pelo Python",
-          "Windows 10 (10.0.26300)"
+          "Windows 10 (10.0.19045)"
         ],
         [
           "Linguagem/implementação",
-          "3.11.9 (CPython)"
+          "3.14.7 (CPython)"
         ],
         [
           "Arquitetura / núcleos lógicos",
-          "AMD64 / 16"
+          "AMD64 / 12"
         ],
         [
           "Início",
-          "01/12/2026 às 18:08:39 (UTC−03:00)"
+          "01/12/2026 às 21:24:59 (UTC−03:00)"
         ],
         [
           "Cronômetro / modo",
-          "time.perf_counter / rápido"
+          "time.perf_counter / completo"
         ]
       ],
       "widths": [
@@ -1106,15 +1126,15 @@
     },
     {
       "type": "p",
-      "text": "O cronômetro envolve somente chamadas de fib e o laço de repetição. A geração da entrada, a impressão, o contador, f(n) e os nós de árvore ficam fora. O GC é desativado durante cada lote e restaurado inclusive em exceções. Todas as chamadas públicas de v1/v2 começam com lista vazia, sem cache entre amostras. O custo da chamada Python e do laço não é subtraído artificialmente."
+      "text": "O cronômetro envolve somente chamadas de fib e o laço de repetição. A geração da entrada, a impressão, o contador, f(n) e os nós de árvore ficam fora. O GC é desativado durante cada lote e restaurado inclusive em exceções. Todas as chamadas públicas de v1–v3 começam com memória vazia, sem cache entre amostras. O custo da chamada Python e do laço não é subtraído artificialmente."
     },
     {
       "type": "p",
-      "text": "v0: n=10, 14, 18, 22, 25, 28, 30, 32 (8 tamanhos). v1–v6: n=10, 14, 18, 20, 22, 25, 28, 30, 32, 40, 50, 60, 70, 80, 90 (15 tamanhos cada). Total: 98 medianas e 490 amostras."
+      "text": "v0: n=10, 15, 20, 25, 30, 35, 38, 40 (8 tamanhos). v1–v6: n=10, 15, 20, 25, 30, 35, 38, 40, 50, 60, 70, 80, 90 (13 tamanhos cada). Total: 86 medianas e 430 amostras."
     },
     {
       "type": "p",
-      "text": "O modo rápido limita a v0 a n=32 e mantém as demais até 90. O modo completo permite v0 até 40, mas não foi a coleta usada neste relatório. As versões são medidas em blocos, e não intercaladas; carga do sistema, frequência do processador e escalonamento podem afetar comparações pequenas."
+      "text": "O modo completo leva a v0 de 10 a 40, como sugere o enunciado, e mantém as demais até 90. As versões são medidas em blocos, e não intercaladas; carga do sistema, frequência do processador e escalonamento podem afetar comparações pequenas."
     },
     {
       "type": "pagebreak",
@@ -1144,153 +1164,133 @@
       "rows": [
         [
           "10",
-          "19,929",
-          "16,802",
-          "24,519",
-          "1,778",
-          "0,820",
-          "0,884",
-          "1,542"
+          "9,177",
+          "7,508",
+          "4,778",
+          "1,486",
+          "0,778",
+          "0,398",
+          "0,735"
         ],
         [
-          "14",
-          "146,455",
-          "27,529",
-          "23,488",
-          "2,179",
-          "1,177",
-          "0,899",
-          "1,690"
-        ],
-        [
-          "18",
-          "1.095,794",
-          "38,463",
-          "33,741",
-          "2,790",
-          "1,603",
-          "1,151",
-          "2,349"
+          "15",
+          "102,592",
+          "14,374",
+          "8,711",
+          "2,137",
+          "1,085",
+          "0,586",
+          "0,743"
         ],
         [
           "20",
-          "—",
-          "45,839",
-          "30,519",
-          "3,014",
-          "1,852",
-          "1,320",
-          "2,041"
-        ],
-        [
-          "22",
-          "7.167,100",
-          "60,900",
-          "35,628",
-          "3,568",
-          "2,155",
-          "1,469",
-          "2,144"
+          "1.141,244",
+          "23,839",
+          "14,395",
+          "2,878",
+          "1,461",
+          "0,835",
+          "0,907"
         ],
         [
           "25",
-          "28.979,800",
-          "69,491",
-          "47,126",
-          "3,805",
-          "2,455",
-          "1,616",
-          "2,137"
-        ],
-        [
-          "28",
-          "126.836,300",
-          "82,521",
-          "51,154",
-          "4,297",
-          "2,885",
-          "1,959",
-          "2,905"
+          "12.754,700",
+          "34,699",
+          "20,737",
+          "3,623",
+          "1,814",
+          "1,078",
+          "0,910"
         ],
         [
           "30",
-          "319.810,000",
-          "91,377",
-          "56,666",
-          "5,236",
-          "3,084",
-          "2,218",
-          "2,417"
+          "138.831,200",
+          "48,696",
+          "27,349",
+          "4,295",
+          "2,136",
+          "1,286",
+          "0,886"
         ],
         [
-          "32",
-          "833.312,700",
-          "142,373",
-          "81,413",
-          "4,915",
-          "3,218",
-          "2,300",
-          "2,504"
+          "35",
+          "1.491.477,100",
+          "64,216",
+          "35,343",
+          "5,036",
+          "2,490",
+          "1,543",
+          "1,033"
+        ],
+        [
+          "38",
+          "6.347.613,000",
+          "75,167",
+          "41,219",
+          "5,450",
+          "2,746",
+          "1,645",
+          "1,064"
         ],
         [
           "40",
-          "—",
-          "152,268",
-          "110,855",
-          "6,155",
-          "4,169",
-          "2,689",
-          "2,298"
+          "16.513.977,800",
+          "83,531",
+          "44,756",
+          "5,716",
+          "2,877",
+          "1,735",
+          "1,040"
         ],
         [
           "50",
           "—",
-          "271,859",
-          "133,732",
-          "7,822",
-          "5,971",
-          "3,721",
-          "2,677"
+          "126,462",
+          "66,385",
+          "7,325",
+          "3,719",
+          "2,287",
+          "1,131"
         ],
         [
           "60",
           "—",
-          "353,859",
-          "191,350",
-          "14,190",
-          "6,380",
-          "5,177",
-          "2,869"
+          "173,839",
+          "93,085",
+          "9,055",
+          "4,563",
+          "2,964",
+          "1,133"
         ],
         [
           "70",
           "—",
-          "535,419",
-          "261,826",
-          "10,883",
-          "7,611",
-          "5,506",
-          "3,125"
+          "233,288",
+          "122,249",
+          "10,802",
+          "5,450",
+          "3,606",
+          "1,292"
         ],
         [
           "80",
           "—",
-          "627,709",
-          "301,628",
-          "11,975",
-          "8,277",
-          "6,225",
-          "3,453"
+          "307,157",
+          "158,990",
+          "12,548",
+          "6,239",
+          "4,236",
+          "1,320"
         ],
         [
           "90",
           "—",
-          "1.191,878",
-          "401,866",
-          "13,337",
-          "10,098",
-          "6,009",
-          "3,570"
+          "384,555",
+          "197,612",
+          "14,245",
+          "6,910",
+          "4,888",
+          "1,429"
         ]
       ],
       "widths": [
@@ -1307,7 +1307,7 @@
     },
     {
       "type": "h2",
-      "text": "4.3 Amostras do ganho total, em n=32"
+      "text": "4.3 Amostras do ganho total, em n=40"
     },
     {
       "type": "table",
@@ -1322,45 +1322,45 @@
       "rows": [
         [
           "1",
-          "0,836017000",
+          "16,704675200",
           "1",
-          "2,426233",
-          "8192"
+          "1,074771",
+          "32768"
         ],
         [
           "2",
-          "0,833312700",
+          "16,782396300",
           "1",
-          "2,306531",
-          "8192"
+          "1,069580",
+          "32768"
         ],
         [
           "3",
-          "0,829675400",
+          "16,390213700",
           "1",
-          "2,576660",
-          "8192"
+          "1,036310",
+          "32768"
         ],
         [
           "4",
-          "0,840596800",
+          "16,513977800",
           "1",
-          "2,504065",
-          "8192"
+          "1,037048",
+          "32768"
         ],
         [
           "5",
-          "0,822453500",
+          "16,432843700",
           "1",
-          "2,581421",
-          "8192"
+          "1,040018",
+          "32768"
         ]
       ],
       "caption": ""
     },
     {
       "type": "p",
-      "text": "Ganho v0→v6: 0,833312700 s / 2,504064923 µs = 332.783,98 vezes. Na contagem: 31.721.195/123 = 257.895,89 vezes. Usa-se a razão das medianas por chamada, e não a mediana de razões."
+      "text": "Ganho v0→v6: 16,513977800 s / 1,040017700 µs = 15.878.554,57 vezes. Na contagem: 1.490.221.262/124 = 12.017.913,40 vezes. Usa-se a razão das medianas por chamada, e não a mediana de razões."
     },
     {
       "type": "pagebreak",
@@ -1373,21 +1373,17 @@
     {
       "type": "figure",
       "text": "",
-      "path": "resultados/2026-12-01_18-08-39/grafico_tempo.png",
+      "path": "resultados/2026-12-01_21-24-59/grafico_tempo.png",
       "caption": "Figura 2 — Tempo × n das sete versões. Eixo vertical logarítmico; pontos são medianas de cinco amostras. As curvas terminam no último n medido, sem extrapolação.",
       "max_height": 335
     },
     {
       "type": "p",
-      "text": "A v0 cresce exponencialmente e termina em n=32. As v1/v2 mantêm crescimento quadrático devido às buscas lineares; v3–v5 têm contagem linear, e v6 tem contagem logarítmica no modelo unitário. Os tempos efetivos podem variar entre pontos próximos e não reproduzem obrigatoriamente a ordenação teórica em toda entrada pequena."
+      "text": "A v0 cresce exponencialmente e termina em n=40. As v1/v2 mantêm crescimento quadrático devido às buscas lineares; v3–v5 têm contagem linear, e v6 tem contagem logarítmica no modelo unitário. Os tempos efetivos podem variar entre pontos próximos e não reproduzem obrigatoriamente a ordenação teórica em toda entrada pequena."
     },
     {
       "type": "p",
-      "text": "Em n=90, v1 levou 1.191,878 µs e v2, 401,866 µs: 2,966 vezes de ganho, ou 66,28% de redução. A v3 levou 13,337 µs, ao eliminar a busca linear."
-    },
-    {
-      "type": "note",
-      "text": "Em n=10, v1 mediu 16,802 µs e v2, 24,519 µs: piora de 45,93%. As amostras da v2 variaram de 15,578 a 28,713 µs. A coleta não isola uma causa específica para esse desvio; ele é preservado na tabela e no gráfico."
+      "text": "Em n=90, v1 levou 384,555 µs e v2, 197,612 µs: 1,946 vezes de ganho. A v3 levou 14,245 µs, ao trocar a busca pelo acesso direto, e a v4, 6,910 µs, sem a recursão."
     },
     {
       "type": "pagebreak",
@@ -1400,17 +1396,17 @@
     {
       "type": "figure",
       "text": "",
-      "path": "resultados/2026-12-01_18-08-39/grafico_primitivas.png",
+      "path": "resultados/2026-12-01_21-24-59/grafico_primitivas.png",
       "caption": "Figura 3 — f(n) × n das sete versões, com eixo vertical logarítmico. Fonte: coluna f_n de tempos.csv. São as contagens exatas do modelo; a v6 usa 19L+P+8, e não o envelope 20L+8.",
       "max_height": 335
     },
     {
       "type": "p",
-      "text": "O gráfico permite observar as diferenças de crescimento sem que a v0 esconda as demais. A separação de v1 e v2 mostra a redução do coeficiente quadrático; a passagem para v3 remove a busca linear e muda a classe para Θ(n). A v6 apresenta degraus e pequenas variações, porque sua contagem depende de L e P."
+      "text": "O gráfico permite observar as diferenças de crescimento sem que a v0 esconda as demais. A separação de v1 e v2 mostra a redução do coeficiente quadrático; a passagem para v3 troca a busca linear pelo acesso direto e muda a classe para Θ(n). A v6 apresenta degraus e pequenas variações, porque sua contagem depende de L e P."
     },
     {
       "type": "p",
-      "text": "Esses pontos são calculados por f(n), não por uma execução nova do contador em cada entrada cronometrada. O contador é verificado separadamente em 576 casos, com v0 limitada a n≤25. Para n acima desse limite, a contagem da v0 vem da recorrência exata, sem executar a recursão instrumentada."
+      "text": "Esses pontos são calculados por f(n), não por uma execução nova do contador em cada entrada cronometrada. O contador é verificado separadamente em 575 casos, com v0 limitada a n≤25. Para n acima desse limite, a contagem da v0 vem da recorrência exata, sem executar a recursão instrumentada."
     },
     {
       "type": "pagebreak",
@@ -1418,19 +1414,19 @@
     },
     {
       "type": "h2",
-      "text": "4.6 Detalhe das iterativas e normalização"
+      "text": "4.6 Detalhe das versões Θ(n) e Θ(log n) e normalização"
     },
     {
       "type": "figure",
       "text": "",
-      "path": "resultados/2026-12-01_18-08-39/grafico_tempo_iterativas.png",
+      "path": "resultados/2026-12-01_21-24-59/grafico_tempo_iterativas.png",
       "caption": "Figura 4 — Ampliação das versões v3–v6, em escala linear e microssegundos. Cores e marcadores correspondem aos demais gráficos.",
       "max_height": 245
     },
     {
       "type": "figure",
       "text": "",
-      "path": "resultados/2026-12-01_18-08-39/grafico_razao.png",
+      "path": "resultados/2026-12-01_21-24-59/grafico_razao.png",
       "caption": "Figura 5 — Tempo/f(n) × n, em nanossegundos por primitiva e escala linear. O denominador usa o custo exato da entrada, inclusive P na v6.",
       "max_height": 245
     },
@@ -1501,37 +1497,37 @@
         ],
         [
           "v3",
-          "0",
           "2",
-          "2",
+          "33",
+          "33",
           "Sim"
         ],
         [
           "v3",
-          "1000",
-          "10.001",
-          "10.001",
+          "90",
+          "1.705",
+          "1.705",
+          "Sim"
+        ],
+        [
+          "v4",
+          "0",
+          "2",
+          "2",
           "Sim"
         ],
         [
           "v4",
           "1000",
-          "6.000",
-          "6.000",
-          "Sim"
-        ],
-        [
-          "v5",
-          "0",
-          "9",
-          "9",
+          "10.001",
+          "10.001",
           "Sim"
         ],
         [
           "v5",
           "1000",
-          "3.009",
-          "3.009",
+          "6.000",
+          "6.000",
           "Sim"
         ],
         [
@@ -1553,7 +1549,7 @@
     },
     {
       "type": "p",
-      "text": "Todos os 576 casos de contador.csv têm contagem igual à fórmula, resultado correto e contagem dentro do envelope declarado. contagem += k soma as k primitivas da linha ou ramo correspondente; a soma do contador não é incluída no próprio custo. Os 576 casos da coleta são distintos das 12.347 verificações do programa de equivalência e dos testes unitários."
+      "text": "Todos os 575 casos de contador.csv têm contagem igual à fórmula, resultado correto e contagem dentro do envelope declarado. contagem += k soma as k primitivas da linha ou ramo correspondente; a soma do contador não é incluída no próprio custo. Os 575 casos da coleta são distintos das 12.345 verificações do programa de equivalência e dos testes unitários."
     },
     {
       "type": "table",
@@ -1565,11 +1561,11 @@
       "rows": [
         [
           "tempos.csv / medicoes.csv",
-          "98 medianas / 490 amostras com chamadas e duração por lote"
+          "86 medianas / 430 amostras com chamadas e duração por lote"
         ],
         [
           "contador.csv / theta_v0.csv",
-          "576 verificações / limites de Θ da v0"
+          "575 verificações / limites de Θ da v0"
         ],
         [
           "evolucao.csv / ganhos.csv",
@@ -1581,11 +1577,11 @@
         ],
         [
           "testes_relatorio_atualizado.txt",
-          "Saída integral dos testes executados na revisão"
+          "Saída integral dos testes executados na validação"
         ],
         [
           "validacao_relatorio_atualizado.json",
-          "Auditoria, métricas e hashes SHA-256 das fontes"
+          "Auditoria, métricas e hashes SHA-256 do código"
         ]
       ],
       "widths": [
@@ -1610,51 +1606,51 @@
       "type": "table",
       "text": "",
       "headers": [
-        "Transição, n=32",
+        "Transição, n=40",
         "Ganho de tempo",
         "Razão de primitivas"
       ],
       "rows": [
         [
           "v0→v1",
-          "5.853,039",
-          "6.438,237"
+          "197.699,125",
+          "200.110,281"
         ],
         [
           "v1→v2",
-          "1,749",
-          "1,721"
+          "1,866",
+          "1,763"
         ],
         [
           "v2→v3",
-          "16,563",
-          "8,919"
+          "7,829",
+          "5,593"
         ],
         [
           "v3→v4",
-          "1,527",
-          "1,672"
+          "1,987",
+          "1,883"
         ],
         [
           "v4→v5",
-          "1,399",
-          "1,829"
+          "1,659",
+          "1,671"
         ],
         [
           "v5→v6",
-          "0,918",
-          "0,854"
+          "1,668",
+          "1,935"
         ]
       ],
       "caption": ""
     },
     {
       "type": "p",
-      "text": "Na mesma entrada n=32, a maior aceleração consecutiva foi v0→v1, cerca de 5.853,04 vezes: memorizar os subproblemas elimina a explosão de recomputações. A implementação simples em lista ainda deixa custo quadrático; v2 reduz seu coeficiente e v3 elimina as buscas sequenciais."
+      "text": "Na mesma entrada n=40, a maior aceleração consecutiva foi v0→v1, cerca de 197.699,12 vezes: memorizar os subproblemas elimina a explosão de recomputações. A implementação simples em lista ainda deixa custo quadrático; v2 reduz seu coeficiente, v3 troca a busca pelo acesso direto (Θ(n²)→Θ(n)) e v4 retira a recursão."
     },
     {
       "type": "p",
-      "text": "No maior n compartilhado por v1/v2, n=90, a v2 ganha 2,966 vezes. Em n=32, o ganho v2→v3 é 16,563 vezes. Comparações entre transições em tamanhos diferentes não são usadas para escolher a “maior melhora” na tabela acima."
+      "text": "No maior n compartilhado por v1/v2, n=90, a v2 ganha 1,946 vezes; no mesmo n, v2→v3 ganha 13,872 vezes e v3→v4, 2,062 vezes. Comparações entre transições em tamanhos diferentes não são usadas para escolher a “maior melhora” na tabela acima."
     },
     {
       "type": "h2",
@@ -1662,7 +1658,7 @@
     },
     {
       "type": "p",
-      "text": "Em n=32, v5 mediu 2,2997 µs e v6, 2,5041 µs: a v6 foi 8,885% mais lenta. O primeiro ponto medido em que v6 vence v5 é n=40. Isso não determina o cruzamento exato entre entradas que não foram medidas."
+      "text": "A v6 só fica mais rápida que a v5 a partir de n=25 entre os pontos medidos: com poucas voltas, as multiplicações do fast doubling custam mais que as somas da v5. Na contagem, o limiar suficiente é n≥19. O ponto exato de cruzamento entre entradas não medidas não é determinado."
     },
     {
       "type": "p",
@@ -1674,15 +1670,15 @@
     },
     {
       "type": "p",
-      "text": "O modelo unitário permite comparar contagens, mas não atribui o mesmo tempo físico às operações. Em Python, inteiros têm precisão arbitrária: o resultado F(n) ocupa Θ(n) bits, e somas/produtos/divisões podem envolver várias palavras internas. Portanto Θ(log n) da v6 descreve o número de primitivas, não sua complexidade de tempo em bits."
+      "text": "O modelo unitário permite comparar contagens, mas não atribui o mesmo tempo físico às operações. Em Python, inteiros têm precisão arbitrária: o resultado F(n) ocupa Θ(n) bits, e somas/produtos/divisões podem envolver várias palavras internas. Portanto Θ(log n) da v6 descreve o número de primitivas, não sua complexidade de tempo em bits. As versões recursivas v1–v3 dependem da profundidade de recursão do Python (cerca de 1.000 chamadas), suficiente para o experimento até n=90; f(1.000) dessas versões vem da fórmula."
     },
     {
       "type": "p",
-      "text": "As medições usam uma única máquina, cinco lotes por ponto e execução em blocos. Não há controle experimental que isole a causa de cada oscilação. Os resultados sustentam os ganhos registrados nessa coleta, sem garantir os mesmos fatores em outra máquina ou extrapolar a v0 além de n=32."
+      "text": "As medições usam uma única máquina, cinco lotes por ponto e execução em blocos. Não há controle experimental que isole a causa de cada oscilação. Os resultados sustentam os ganhos registrados nessa coleta, sem garantir os mesmos fatores em outra máquina ou extrapolar a v0 além de n=40."
     },
     {
       "type": "p",
-      "text": "Conclui-se que as seis refatorações preservam Fibonacci e reduzem a contagem no regime declarado. A execução final relaciona memória, eliminação de trabalho redundante, simplificação de estado e identidades algébricas. O ganho total observado v0→v6 foi 332.783,98 vezes em n=32, com evidências auditáveis e validação automática sem falhas."
+      "text": "Conclui-se que as seis refatorações preservam Fibonacci e reduzem a contagem no regime declarado. A execução final relaciona memória, eliminação de trabalho redundante, acesso direto, remoção da recursão, simplificação de estado e identidades algébricas. O ganho total observado v0→v6 foi 15.878.554,57 vezes em n=40, com evidências auditáveis e validação automática sem falhas."
     },
     {
       "type": "pagebreak",
@@ -1742,6 +1738,22 @@
     },
     {
       "type": "code",
+      "text": "18995"
+    },
+    {
+      "type": "p",
+      "text": "Redução em relação à versão anterior:"
+    },
+    {
+      "type": "code",
+      "text": "2006988"
+    },
+    {
+      "type": "h2",
+      "text": "v4 — f(1.000)"
+    },
+    {
+      "type": "code",
       "text": "10001"
     },
     {
@@ -1750,11 +1762,11 @@
     },
     {
       "type": "code",
-      "text": "2015982"
+      "text": "8994"
     },
     {
       "type": "h2",
-      "text": "v4 — f(1.000)"
+      "text": "v5 — f(1.000)"
     },
     {
       "type": "code",
@@ -1770,22 +1782,6 @@
     },
     {
       "type": "h2",
-      "text": "v5 — f(1.000)"
-    },
-    {
-      "type": "code",
-      "text": "3009"
-    },
-    {
-      "type": "p",
-      "text": "Redução em relação à versão anterior:"
-    },
-    {
-      "type": "code",
-      "text": "2991"
-    },
-    {
-      "type": "h2",
       "text": "v6 — f(1.000) pelo envelope"
     },
     {
@@ -1798,7 +1794,7 @@
     },
     {
       "type": "code",
-      "text": "2801"
+      "text": "5792"
     },
     {
       "type": "pagebreak",
@@ -1814,19 +1810,19 @@
     },
     {
       "type": "p",
-      "text": "[2] PROJETO FIBONACCI. Código-fonte atual: src/versoes/v0.py a v6.py, src/libs/experimento.py e src/libs/arvore_estructure.py. Versão com memória em listas e espelhos de árvore, consultada nesta revisão. Os hashes de código constam da validação referenciada em [4]."
+      "text": "[2] PROJETO FIBONACCI. Código-fonte: src/versoes/v0.py a v6.py, src/libs/experimento.py e src/libs/arvore_estructure.py. Memória em lista de pares (v1/v2), vetor com acesso direto (v3) e tabulação (v4). Os hashes do código constam da validação referenciada em [4]."
     },
     {
       "type": "p",
-      "text": "[3] PROJETO FIBONACCI. Coleta de 01/12/2026 às 18:08:39 (UTC−03:00). Pasta resultados/2026-12-01_18-08-39. Dados: tempos.csv, medicoes.csv, contador.csv, theta_v0.csv, evolucao.csv, ganhos.csv, maquina.txt e metadados.json. Cinco gráficos PNG apresentados neste relatório."
+      "text": "[3] PROJETO FIBONACCI. Coleta de 01/12/2026 às 21:24:59 (UTC−03:00), modo completo. Pasta resultados/2026-12-01_21-24-59. Dados: tempos.csv, medicoes.csv, contador.csv, theta_v0.csv, evolucao.csv, ganhos.csv, maquina.txt e metadados.json. Cinco gráficos PNG apresentados neste relatório."
     },
     {
       "type": "p",
-      "text": "[4] PROJETO FIBONACCI. Testes e auditoria desta revisão, 01/12/2026. Arquivos testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json em resultados/2026-12-01_18-08-39. Resultado: 52 testes e 12.347 verificações, sem falhas. A verificação numérica complementa os argumentos de correção, não substitui as provas."
+      "text": "[4] PROJETO FIBONACCI. Testes e auditoria, 01/12/2026. Arquivos testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json em resultados/2026-12-01_21-24-59. Resultado: 54 testes e 12.345 verificações, sem falhas. A verificação numérica complementa os argumentos de correção, não substitui as provas."
     },
     {
       "type": "p",
-      "text": "[5] PROJETO FIBONACCI. Clientes, documentação e reprodução: src/main.py, src/clients/, src/libs/testes.py, src/libs/runner_testes.py, README.MD, LEIA-ME_TESTES.md, Dockerfile e requirements.txt."
+      "text": "[5] PROJETO FIBONACCI. Clientes, documentação e reprodução: src/main.py, src/clients/, src/libs/testes.py, src/libs/runner_testes.py, scripts/, README.MD, COMANDOS.md, Dockerfile e requirements.txt."
     },
     {
       "type": "h2",
@@ -1834,11 +1830,11 @@
     },
     {
       "type": "code",
-      "text": ".\\venv\\Scripts\\python.exe -m src.libs.testes\n.\\venv\\Scripts\\python.exe -m src.libs.experimento\n.\\venv\\Scripts\\python.exe -m src.libs.experimento --completo\n.\\venv\\Scripts\\python.exe -m src.main --client browser"
+      "text": ".\\venv\\Scripts\\python.exe -m src.libs.testes\n.\\venv\\Scripts\\python.exe -m src.libs.experimento --completo\n.\\venv\\Scripts\\python.exe scripts\\validar_coleta.py\n.\\venv\\Scripts\\python.exe scripts\\preparar_conteudo_relatorio.py\n.\\venv\\Scripts\\python.exe scripts\\gerar_relatorio.py"
     },
     {
       "type": "p",
-      "text": "A primeira linha executa os testes. A segunda inicia uma nova coleta rápida; a terceira, uma coleta completa que pode levar vários minutos. Execute medições sem outras tarefas pesadas concorrentes. Cada coleta cria uma nova pasta de resultados, preservando as anteriores."
+      "text": "A primeira linha executa os testes; a segunda, a coleta completa, que pode levar vários minutos; as três últimas validam a coleta mais recente e geram o PDF e o DOCX a partir dela. Execute medições sem outras tarefas pesadas concorrentes. Cada coleta cria uma nova pasta de resultados, preservando as anteriores."
     },
     {
       "type": "p",

@@ -1,34 +1,12 @@
 {
   "paginas_pdf": 24,
-  "tabelas_editaveis_docx": 20,
+  "tabelas_editaveis_docx": 21,
   "imagens_docx": 5,
-  "trechos_verificados": 723,
+  "trechos_verificados": 711,
   "problemas": [],
   "sha256": {
-    "Relatorio-Complexidade-Fibonacci.pdf": "773696cc07d3faf9b25aa5f61912fde886a1f5939021b3432efd5a94784fcb20",
-    "Relatorio-Complexidade-Fibonacci.docx": "9f573898aa556ea7f975d1058fcbf418e99e43af6454860343e00adc15ed048e",
-    "conteudo.json": "3c50e4ed2422a79b335ee42dacc12784b9aa34beb60f9ff6157e87b86eaf353b"
-  },
-  "inspecao_visual_pdf": {
-    "paginas": 24,
-    "resultado": "Sem cortes, tabelas sobrepostas ou paginas vazias na revisao do PDF."
-  },
-  "alteracoes_documentais_no_codigo": {
-    "src/versoes/v1.py": {
-      "sha256_na_auditoria": "2a7f3549a0b420c69e7ee0c1a575071a56ca0c9490a1e4c98e2d4bff3e70e1d8",
-      "sha256_atual": "bf434aeb2447f4d6907b978f65ff94d062f53bfd029fb91f3d78870168c63344",
-      "instrucoes_executaveis_preservadas": true,
-      "nota": "Remocao de docstrings e ajuste de espacos apos os testes; AST executavel equivalente ao HEAD."
-    },
-    "src/versoes/v2.py": {
-      "sha256_na_auditoria": "625f8f085a2394b1e97e88e1207ab8f259f602b9c1821ce0af8aeec5970f92e1",
-      "sha256_atual": "0ee1bb59f62ea67713df6b273ca9fdb51d6d00cc363ff16c7191918fdfd3e132",
-      "instrucoes_executaveis_preservadas": true,
-      "nota": "Remocao de docstrings e ajuste de espacos apos os testes; AST executavel equivalente ao HEAD."
-    }
-  },
-  "arquivos_finais": [
-    "Relatorio-Complexidade-Fibonacci.pdf",
-    "Relatorio-Complexidade-Fibonacci.docx"
-  ]
+    "Relatorio-Complexidade-Fibonacci.pdf": "a96033e0a833109848044fc609078274e77e35180bdf7e599381888fd95ea9ae",
+    "Relatorio-Complexidade-Fibonacci.docx": "4ebfdb4153baead0a3df539843a1951b4417df03660dcf273d5ba4f247397320",
+    "conteudo.json": "b3d31710f8f2554a53544334fbf9f40b03cb3d9a12f507240229042eb6b8b1b9"
+  }
 }

@@ -1,0 +1,6 @@
+Processador: Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz
+Memória RAM: 15.86 GiB (17025167360 bytes)
+Sistema: Windows 10 (10.0.19045)
+Python: 3.14.7 (CPython)
+Arquitetura: AMD64
+Núcleos lógicos: 12
