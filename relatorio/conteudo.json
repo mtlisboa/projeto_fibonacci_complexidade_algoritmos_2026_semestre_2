@@ -677,7 +677,7 @@
     },
     {
       "type": "p",
-      "text": "A diferença é f₂(n)−f₃(n)=2n²+7n−12 para n≥3 (em n=2, 47 contra 33). A classe cai de Θ(n²) para Θ(n): é esta mudança que elimina a busca sequencial. Em n=1.000, a contagem cai de 2.025.983 para 18.995: 2.006.988 primitivas a menos."
+      "text": "A diferença é f₂(n)−f₃(n)=2n²+7n−12 para n≥3 (em n=2, 47 contra 33). É a eliminação da busca sequencial que faz a classe cair de Θ(n²) para Θ(n). Em n=1.000, a contagem cai de 2.025.983 para 18.995: 2.006.988 primitivas a menos."
     },
     {
       "type": "pagebreak",
@@ -1686,11 +1686,11 @@
     },
     {
       "type": "p",
-      "text": "Se cada primitiva custasse o mesmo tempo, a razão tempo/f(n) seria igual em todas as versões e em todos os n. Na coleta, em nanossegundos por primitiva — v0: 11,1 a 11,7; v1: 10,9 a 11,8; v2: 10,5 a 11,0; v3: 7,6 a 8,4; v4: 7,1 a 7,8; v5: 6,5 a 9,1; v6: 8,3 a 9,9. A ordem de grandeza confirma a análise (as razões ficam na mesma faixa, mesmo com f(n) variando de centenas a mais de um bilhão), mas há três diferenças."
+      "text": "Se cada primitiva custasse o mesmo tempo, a razão tempo/f(n) seria igual em todas as versões e em todos os n. Na coleta, em nanossegundos por primitiva — v0: 11,1 a 11,7; v1: 10,9 a 11,8; v2: 10,5 a 11,0; v3: 7,6 a 8,4; v4: 7,1 a 7,8; v5: 6,5 a 9,1; v6: 8,3 a 9,9. A ordem de grandeza confirma a análise (as razões ficam na mesma faixa, mesmo com f(n) variando de dezenas a mais de um bilhão), mas há três diferenças."
     },
     {
       "type": "p",
-      "text": "Primeiro, as primitivas não custam o mesmo em Python. Nas v0–v2, a maior parte da contagem são chamadas de função e acessos a pares dentro de uma lista; nas v3–v5, são acessos a vetor e operações com variáveis locais, mais baratas por unidade. O modelo dá custo 1 a todas, e por isso as razões das v0–v2 ficam acima das de v3 e v4 em todos os pontos."
+      "text": "Primeiro, as primitivas não custam o mesmo em Python. Na v0, a contagem é dominada por chamadas de função, que custam 1 no modelo, mas em Python criam um quadro de execução completo. Nas v1–v2, é dominada pela busca: o acesso memoria[i][0] custa 1 pela regra de acesso a matriz, mas em Python são duas indexações, na lista e na tupla. Nas v3–v5 predominam acessos simples a vetor e operações com variáveis locais, mais baratas por unidade. O modelo dá custo 1 a todas, e por isso as razões das v0–v2 ficam acima das de v3 e v4 em todos os pontos."
     },
     {
       "type": "p",
