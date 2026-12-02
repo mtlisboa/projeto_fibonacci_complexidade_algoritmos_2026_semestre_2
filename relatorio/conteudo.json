@@ -375,6 +375,10 @@
     },
     {
       "type": "p",
+      "text": "Justificativa das duas trocas de estratégia. v0→v1: na árvore de fib(5), fib(2) é calculado 3 vezes; em geral, dentro de fib(n), fib(k) é chamado F(n−k+1) vezes (k≥1), e o total de chamadas é 2F(n+1)−1 — 15 em n=5 e 177 em n=10. Nenhuma melhoria local (limite de laço, teste a menos) elimina essas repetições, porque elas vêm da própria recursão; é preciso guardar os resultados já calculados. v5→v6: a partir da v5, cada passo avança o índice em uma unidade, e qualquer variação do cálculo sequencial precisa de n−1 somas. Para ficar abaixo de Θ(n), é preciso saltar índices, o que exige as identidades de duplicação. As outras quatro transições são melhorias do próprio algoritmo: trabalho repetido (v2), busca desnecessária (v3), recursão desnecessária (v4) e variáveis locais (v5)."
+    },
+    {
+      "type": "p",
       "text": "A passagem da memoização para a tabulação foi dividida em dois passos para que cada um mude uma única coisa. Na v3, as chaves da memória são sempre 0, 1, …, n; a posição de F(k) é o próprio k, e a busca sequencial torna-se desnecessária. A recursão, a ordem de cálculo e os subproblemas continuam os da v2. Na v4, sai apenas a pilha de chamadas: a v3 já preenche o vetor de baixo para cima, gravando as posições 1, 0, 2, 3, …, n−1 na volta da recursão, e a v4 grava 1, 2, …, n na mesma ordem crescente, com um laço. Mesmos subproblemas, mesma recorrência, mesma memória e mesma ordem — por isso a classificamos como melhoria do próprio algoritmo, e não como nova estratégia. A ordem de escrita é conferida automaticamente pelo teste test_v4_preenche_o_vetor_na_mesma_ordem_da_v3."
     },
     {
@@ -997,7 +1001,7 @@
         ],
         [
           "Data da validação",
-          "01/12/2026 às 21:31:59 (UTC−03:00)"
+          "01/12/2026 às 21:53:56 (UTC−03:00)"
         ]
       ],
       "widths": [
@@ -1662,11 +1666,31 @@
     },
     {
       "type": "p",
-      "text": "As classes evoluem de Θ(φⁿ) para Θ(n²), depois Θ(n) e finalmente Θ(log n). Algumas melhorias reduzem apenas constantes ou espaço. A redução de f(n) é demonstrada para n suficientemente grande; empates e regressões nos casos pequenos são explicitados nas seções de cada versão."
+      "text": "Três refatorações mudaram a classe: v0→v1 (Θ(φⁿ)→Θ(n²)), v2→v3 (Θ(n²)→Θ(n)) e v5→v6 (Θ(n)→Θ(log n)). As outras três mudaram só as constantes: v1→v2 (coeficiente de n² de 4 para 2), v3→v4 (19n para 10n) e v4→v5 (10n para 6n, reduzindo também o espaço auxiliar para Θ(1)). A redução de f(n) é demonstrada para n suficientemente grande; empates e regressões nos casos pequenos são explicitados nas seções de cada versão."
     },
     {
       "type": "h2",
-      "text": "5.3 Limitações e conclusão"
+      "text": "5.3 Onde a medição e a teoria discordaram"
+    },
+    {
+      "type": "p",
+      "text": "Se cada primitiva custasse o mesmo tempo, a razão tempo/f(n) seria igual em todas as versões e em todos os n. Na coleta, em nanossegundos por primitiva — v0: 11,1 a 11,7; v1: 10,9 a 11,8; v2: 10,5 a 11,0; v3: 7,6 a 8,4; v4: 7,1 a 7,8; v5: 6,5 a 9,1; v6: 8,3 a 9,9. A ordem de grandeza confirma a análise (as razões ficam na mesma faixa, mesmo com f(n) variando de centenas a mais de um bilhão), mas há três diferenças."
+    },
+    {
+      "type": "p",
+      "text": "Primeiro, as primitivas não custam o mesmo em Python. Nas v0–v2, a maior parte da contagem são chamadas de função e acessos a pares dentro de uma lista; nas v3–v5, são acessos a vetor e operações com variáveis locais, mais baratas por unidade. O modelo dá custo 1 a todas, e por isso as razões das v0–v2 ficam acima das de v3 e v4 em todos os pontos."
+    },
+    {
+      "type": "p",
+      "text": "Segundo, os inteiros crescem. Python guarda inteiros em blocos de 30 bits: F(45)=1.134.903.170 já passa de 2³⁰ e F(89) passa de 2⁶⁰. A partir daí, somas e multiplicações operam sobre mais blocos, e a razão da v5 sobe de 6,6 ns em n=10 para 9,1 ns em n=90; na v6, de 8,6 para 9,9 ns. No modelo unitário esse custo não existe."
+    },
+    {
+      "type": "p",
+      "text": "Terceiro, em n pequeno as constantes escondidas decidem. A v6 tem menos primitivas que a v5 a partir de n=19, mas suas operações (multiplicação, divisão inteira e resto) são mais caras que as somas da v5; na tabela 5.1, a razão de tempo de cada transição também difere da razão de primitivas pelo mesmo motivo. Não há indício de efeito de cache, porque os vetores têm no máximo 91 posições; e o Python executa o código sem as otimizações de um compilador como o de C, por isso cada primitiva escrita é de fato executada."
+    },
+    {
+      "type": "h2",
+      "text": "5.4 Limitações e conclusão"
     },
     {
       "type": "p",
@@ -1822,7 +1846,7 @@
     },
     {
       "type": "p",
-      "text": "[5] PROJETO FIBONACCI. Clientes, documentação e reprodução: src/main.py, src/clients/, src/libs/testes.py, src/libs/runner_testes.py, scripts/, README.MD, COMANDOS.md, Dockerfile e requirements.txt."
+      "text": "[5] PROJETO FIBONACCI. Clientes, documentação e reprodução: src/main.py, src/clients/, src/libs/testes.py, src/libs/runner_testes.py, scripts/, README.MD, Dockerfile, requirements.txt e requirements-relatorio.txt."
     },
     {
       "type": "h2",

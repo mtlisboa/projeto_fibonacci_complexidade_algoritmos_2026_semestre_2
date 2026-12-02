@@ -21,19 +21,19 @@ ETAPA 1/2 · Equivalência e contadores
 3/6 · Entradas aleatórias
 ----------------------------------------------------------------------------
   1.000 entradas em 0..25 · semente 2026 · v1 a v6 contra v0.
-  [OK] 6.000 verificações · 0 falha(s) · 1,39 s
+  [OK] 6.000 verificações · 0 falha(s) · 1,48 s
 
 4/6 · Entradas grandes
 ----------------------------------------------------------------------------
   1.000 sorteios em 26..90, casos de borda e valores conhecidos.
   Referência: v4, validada contra v0 nas etapas anteriores.
-  [OK] 5.096 verificações · 0 falha(s) · 0,31 s
+  [OK] 5.096 verificações · 0 falha(s) · 0,32 s
 
 5/6 · Contadores de primitivas
 ----------------------------------------------------------------------------
   Contador executado contra f(n): v0 até 25; demais até 90.
   Inclui n=1.000 nas iterativas e o limite de pior caso da v6.
-  [OK] 1.156 verificações · 0 falha(s) · 0,14 s
+  [OK] 1.156 verificações · 0 falha(s) · 0,15 s
 
 6/6 · Evolução das versões
 ----------------------------------------------------------------------------
@@ -63,8 +63,8 @@ ETAPA 1/2 · Equivalência e contadores
 
 Resumo da equivalência
 ----------------------------------------------------------------------------
-  [OK] 12.345 verificações · 0 falha(s) · 1,88 s
-  [OK] Equivalência e contadores · 1,98 s · código de saída 0
+  [OK] 12.345 verificações · 0 falha(s) · 1,99 s
+  [OK] Equivalência e contadores · 2,10 s · código de saída 0
 
 ETAPA 2/2 · Suíte automatizada
 ----------------------------------------------------------------------------
@@ -149,11 +149,11 @@ Resumo da suíte
   Testes executados: 54
   Falhas: 0  |  Erros: 0  |  Ignorados: 0
   Falhas esperadas: 0  |  Sucessos inesperados: 0
-  Duração: 8,24 s
+  Duração: 8,51 s
   [OK] Suíte aprovada.
-  [OK] Suíte automatizada · 8,84 s · código de saída 0
+  [OK] Suíte automatizada · 9,10 s · código de saída 0
 
 RESULTADO FINAL
 ----------------------------------------------------------------------------
   [OK] Todos os testes passaram.
-  Etapas aprovadas: 2/2 · tempo total: 10,82 s
+  Etapas aprovadas: 2/2 · tempo total: 11,20 s

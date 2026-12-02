@@ -1,12 +1,12 @@
 {
-  "paginas_pdf": 24,
+  "paginas_pdf": 26,
   "tabelas_editaveis_docx": 21,
   "imagens_docx": 5,
-  "trechos_verificados": 711,
+  "trechos_verificados": 717,
   "problemas": [],
   "sha256": {
-    "Relatorio-Complexidade-Fibonacci.pdf": "a96033e0a833109848044fc609078274e77e35180bdf7e599381888fd95ea9ae",
-    "Relatorio-Complexidade-Fibonacci.docx": "4ebfdb4153baead0a3df539843a1951b4417df03660dcf273d5ba4f247397320",
-    "conteudo.json": "b3d31710f8f2554a53544334fbf9f40b03cb3d9a12f507240229042eb6b8b1b9"
+    "Relatorio-Complexidade-Fibonacci.pdf": "d01aef387bfa1fe0189faf47812bb0b0462484f2c60eedd0543d8321092c8206",
+    "Relatorio-Complexidade-Fibonacci.docx": "649bf8eeabf29bff63102aaf73a92231135ec251a60bb86278290720102478cc",
+    "conteudo.json": "4296c7a4d6f00489f9bcfd48ab12f5baf481dac899ed664ed7dac2b42fa9fe83"
   }
 }
