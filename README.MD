@@ -4,6 +4,25 @@ Experimento em Python do tema 7 de `Projeto-Complexidade-Algoritmos-Classicos.pd
 A v0 mantém o algoritmo clássico do anexo (página 11). As seis refatorações
 preservam F(0)=0 e F(1)=1 no domínio dos inteiros n ≥ 0.
 
+## Tipos de execução
+
+Execute os comandos na raiz do projeto. Para as opções com Python, instale as
+dependências com `.\venv\Scripts\python.exe -m pip install -r requirements.txt`.
+
+| Tipo | Comando no PowerShell | Uso |
+| --- | --- | --- |
+| Terminal | `.\venv\Scripts\python.exe -m src.main --client terminal` | Menu para executar experimentos, alternar o modo e rodar testes. É o cliente padrão. |
+| Web | `.\venv\Scripts\python.exe -m src.main --client browser` | Abre o hub em http://127.0.0.1:8501. Para gerar uma coleta, abra **Experimento** no menu lateral. |
+| Experimento direto | `.\venv\Scripts\python.exe -m src.libs.experimento` | Executa uma coleta e gera CSVs e gráficos, sem menu. |
+| Testes | `.\venv\Scripts\python.exe -m src.libs.testes` | Executa a equivalência dos algoritmos e a suíte automatizada. |
+| Web com Docker | `docker compose up --build` | Inicia o hub em http://127.0.0.1:8501, com os resultados preservados em volume. Requer Docker Desktop em execução. |
+
+Os experimentos têm dois modos: **Rápido** (padrão, v0 até n=32) e **Completo**
+(v0 até n=40, podendo levar vários minutos). As demais versões vão até n=90
+nos dois modos. Use `--completo` na execução direta ou escolha o modo no
+terminal ou na área **Experimento** do hub web. Os detalhes estão em
+[Como executar](#como-executar) e [Docker](#docker--versão-web-por-padrão).
+
 ## Relatório em PDF
 
 Integrantes: Genilson Pereira, José Carlos, Matheus Lira e Matheus Henrique.
@@ -60,14 +79,21 @@ O terminal mantém um menu em `while not exit`: **1** executa o experimento,
 e encerra o cliente.
 Depois de uma coleta, o menu reaparece.
 
-O hub web tem quatro áreas na barra de navegação lateral:
+O hub web tem cinco áreas na barra de navegação lateral:
 
 - **Simulação:** selecione v0–v6, o valor de `n`, de uma a cinco repetições e
   se deseja contar primitivas. Veja F(n), o tempo e a conferência com f(n).
-  A aba **Coleta experimental** executa o protocolo completo ou rápido e salva
-  os resultados em pastas com data e hora. Os limites da simulação são 32 para
+  Os limites da simulação são 32 para
   v0, 500 para v1–v3 e 1.000 para v4–v6. O limite das versões memoizadas evita
   ultrapassar a profundidade de recursão do Python.
+- **Experimento:** escolha **Rápido** ou **Completo** e clique em **Executar
+  experimento**. O progresso aparece na tela; cada coleta salva os CSVs e cinco
+  gráficos em uma pasta com data e hora. A pasta base pode ser alterada em
+  **Configuração de resultados**, na barra lateral. Ao concluir, use **Ver
+  resultados da coleta** para abrir a comparação. Também é possível acessar
+  esta área pelo botão **Gerar novo experimento** na simulação e na comparação.
+  Erros permanecem visíveis ao navegar, e uma nova tentativa substitui o estado
+  anterior. Enquanto houver outra execução em andamento, o botão fica desativado.
 - **Relatório:** leia e baixe o PDF já registrado na raiz,
   `Relatorio-Complexidade-Fibonacci.pdf`.
 - **Testes:** execute a equivalência e a suíte automatizada, consulte os
@@ -87,7 +113,7 @@ Também é possível usar `python src/main.py --client terminal` ou `--client br
 
 O hub inicia em **modo escuro**. Para alternar entre claro, escuro e a preferência
 do sistema, use o seletor de tema no menu superior do Streamlit (⋮). A escolha
-fica salva no navegador e vale para as quatro áreas. Os temas são configurados
+fica salva no navegador e vale para as cinco áreas. Os temas são configurados
 em `.streamlit/config.toml`, incluído também na imagem Docker. Os PDFs e gráficos
 mantêm as cores dos documentos originais.
 
@@ -200,10 +226,40 @@ Linux precisa estar disponível para o Docker conseguir iniciar a construção.
   exponencial; a f(1.000) de v1–v3 é calculada pela fórmula, sem recursão profunda.
 - **Normalização:** tempo/f(n) usa o custo exato da entrada, inclusive os bits
   da v6. `f_pior_n` registra separadamente o limite por quantidade de bits.
-- **Ganho total:** compara as medianas de v0 e v6 no maior n compartilhado:
+- **Fator de aceleração do tempo:** divide o tempo mediano de v0 pelo de v6
+  no maior n compartilhado:
   40 no modo completo e 32 no curto. Não extrapola o tempo da v0 até 90.
 - **Ambiente:** registra processador, RAM física disponível ao sistema, sistema
   operacional, arquitetura e versão do Python.
+
+### Definição das métricas
+
+| Métrica | Definição e interpretação | Unidade |
+| --- | --- | --- |
+| `F(n)` | Valor de Fibonacci devolvido por qualquer versão correta. | Inteiro |
+| `tᵢ(n)` / `tempo_s` | Duração de cada lote dividida por suas chamadas; depois, mediana dos cinco resultados. | Segundos por chamada |
+| `fᵢ(n)` / `f_n` | Quantidade exata de primitivas executadas por chamada no modelo unitário. É o custo, não a saída `F(n)`. | Primitivas por chamada |
+| `f_pior_n` | Limite teórico da contagem. Na v6, `20L+8` é o envelope para entradas com `L` bits; a contagem exata é `19L+P+8`. Não é o maior tempo observado. | Primitivas por chamada |
+| `tempo_por_primitiva_s` | `tᵢ(n)/fᵢ(n)`. Multiplique por 10⁹ para obter ns por primitiva. Normaliza o tempo do algoritmo inteiro; não mede uma instrução física isolada. | Segundos por primitiva |
+| `ganho_tempo` | `t_referência(n)/t_comparada(n)`, na mesma entrada e unidade. Acima de 1, a comparada demora menos; abaixo de 1, demora mais. | Fator adimensional, em vezes |
+| `ganho_primitivas` | `f_referência(n)/f_comparada(n)`, na mesma entrada. Mede redução da contagem, não de tempo, memória ou energia. | Fator adimensional, em vezes |
+| Classe `Θ` | Ordem de crescimento da contagem no modelo adotado, conforme n aumenta. Não determina o tempo em segundos. | Classe assintótica |
+
+Na coleta completa de 01/12/2026 às 21:24:59, para **n=40**:
+
+- **Tempo mediano:** v0 = **16,513977800 s/chamada**; v6 =
+  **0,000001040017700 s/chamada**, aproximadamente **1,0400177 µs/chamada**.
+- **Fator de aceleração do tempo:** `16,513977800 / 0,000001040017700 ≈
+  15.878.554,57 vezes`. Esse é o significado do fator observado v0→v6.
+- **Contagem exata:** v0 = **1.490.221.262 primitivas/chamada**;
+  v6 = **124 primitivas/chamada**.
+- **Fator de redução de primitivas:** `1.490.221.262 / 124 ≈ 12.017.913,40 vezes`.
+
+Os fatores são razões, não porcentagens. A redução percentual do tempo é
+`100 × (1 − t_comparada/t_referência)`, aproximadamente **99,99999370%** nesse
+caso. Os números valem para essa coleta e entrada; não garantem o mesmo fator
+para outros n ou máquinas. A razão usada é a **razão das medianas**, não a
+mediana de razões entre lotes. `1 µs = 10⁻⁶ s` e `1 ns = 10⁻⁹ s`.
 
 ## Arquivos gerados em cada pasta de execução
 
@@ -214,7 +270,7 @@ Linux precisa estar disponível para o Docker conseguir iniciar a construção.
 | `contador.csv` | Primitivas contadas, f(n), igualdade e correção da saída |
 | `theta_v0.csv` | c₁·φⁿ, T(n), c₂·φⁿ e desigualdades para n ≥ 2 |
 | `evolucao.csv` | Mudança, fórmula, classe Θ, f(1.000) e redução por versão |
-| `ganhos.csv` | Ganho total e ganhos consecutivos, cada qual no seu maior n comum |
+| `ganhos.csv` | Fatores de aceleração do tempo e de redução de primitivas, cada comparação no seu maior n comum |
 | `maquina.txt` | Dados da máquina para o relatório |
 | `metadados.json` | Ambiente, início local com fuso, horários UTC e parâmetros usados |
 | `grafico_tempo.png` | Todas as versões no mesmo plano: tempo × n |
@@ -250,15 +306,15 @@ também conta. A instrumentação e o invólucro `contar` ficam fora da conta.
 `contagem += k` reúne k primitivas da linha ou ramo correspondente, equivalendo
 a somar 1 por primitiva, sem contar a própria instrumentação.
 
-| Versão | Mudança sobre a anterior | f(n) | Classe Θ |
-| --- | --- | --- | --- |
-| v0 | Código clássico do anexo | T(0)=T(1)=2; T(n)=T(n−1)+T(n−2)+7 | Θ(φⁿ) |
-| v1 | Memoiza em lista de pares, com buscas separadas para consultar e recuperar | 2 se n≤1; 45 se n=2; 4n²+27n−33 se n≥3 | Θ(n²) |
-| v2 | Reutiliza a posição encontrada na lista, eliminando a segunda busca | 2 se n≤1; 47 se n=2; 2n²+26n−17 se n≥3 | Θ(n²) |
-| v3 | Acesso direto: vetor indexado por n, sem busca (ainda recursiva) | 2 se n≤1; 19n−5 se n≥2 | Θ(n) |
-| v4 | Tabulação: o mesmo vetor preenchido por um laço, sem recursão | 2 se n≤1; 10n+1 se n≥2 | Θ(n) |
-| v5 | Guarda só os dois valores anteriores | 2 se n≤1; 6n se n≥2 | Θ(n) |
-| v6 | Fast doubling | 19L+P+8; limite de pior caso 20L+8 | Θ(log n) |
+| Versão | Mudança sobre a anterior | f(n) | Tempo | Espaço auxiliar |
+| --- | --- | --- | --- | --- |
+| v0 | Código clássico do anexo | T(0)=T(1)=2; T(n)=T(n−1)+T(n−2)+7 | Θ(φⁿ) | Θ(n) |
+| v1 | Memoiza em lista de pares, com buscas separadas para consultar e recuperar | 2 se n≤1; 45 se n=2; 4n²+27n−33 se n≥3 | Θ(n²) | Θ(n) |
+| v2 | Reutiliza a posição encontrada na lista, eliminando a segunda busca | 2 se n≤1; 47 se n=2; 2n²+26n−17 se n≥3 | Θ(n²) | Θ(n) |
+| v3 | Acesso direto: vetor indexado por n, sem busca (ainda recursiva) | 2 se n≤1; 19n−5 se n≥2 | Θ(n) | Θ(n) |
+| v4 | Tabulação: o mesmo vetor preenchido por um laço, sem recursão | 2 se n≤1; 10n+1 se n≥2 | Θ(n) | Θ(n) |
+| v5 | Guarda só os dois valores anteriores | 2 se n≤1; 6n se n≥2 | Θ(n) | Θ(1) |
+| v6 | Fast doubling | 19L+P+8; limite de pior caso 20L+8 | Θ(log n) | Θ(1) |
 
 φ=(1+√5)/2.
 Na v6, L é a quantidade de bits de n (L=0 se n=0) e P é a quantidade de bits 1.
@@ -316,7 +372,27 @@ exponencial. `f_1000` usa o limite de pior caso da v6 (208), e o custo exato
 nas demais. A redução vale para n suficientemente grande; algumas versões
 custam mais em entradas pequenas. Para n fixo, o custo é determinístico.
 
-### Justificativa de Θ da v0
+## Análise de complexidade por algoritmo
+
+As classes da tabela descrevem `fib(n)`, com n inteiro não negativo, no modelo
+de custo unitário da disciplina: cada operação aritmética, acesso, comparação
+e atribuição custa 1. O espaço é contado em posições de memória e inclui a
+pilha de chamadas. Cada inteiro ocupa uma posição nesse modelo. A criação de
+um vetor de n+1 posições custa Θ(n), e `append` tem custo amortizado constante.
+`f(n)` é a contagem teórica de primitivas, não o valor de Fibonacci F(n).
+
+O parâmetro de crescimento é o valor numérico de n. Sua representação binária
+tem L=⌊log₂ n⌋+1 bits para n≥1; portanto, linear em n não significa linear no
+tamanho dessa representação. Θ expressa um limite superior O e um inferior Ω
+da mesma ordem. Os casos n=0 e n=1 têm custo constante em todas as versões.
+Cada entrada determina uma execução, sem cache entre chamadas públicas; as
+classes abaixo descrevem o crescimento conforme n aumenta.
+
+### v0 — recursão clássica: tempo Θ(φⁿ), espaço Θ(n)
+
+Em [v0.py](src/versoes/v0.py), cada chamada não trivial calcula os dois termos
+anteriores novamente. Subproblemas como F(2) reaparecem em várias subárvores.
+O total de chamadas é 2F(n+1)−1: a árvore de execução cresce exponencialmente.
 
 `if n <= 1` custa 1. No caso base, `return n` custa 1, totalizando 2.
 No ramo recursivo, o teste, as duas subtrações, as duas chamadas, a soma e o
@@ -327,6 +403,111 @@ por indução, T(n−1)+T(n−2)+7 ≥ 3φⁿ, pois φ²=φ+1. Para o superior,
 F(n+1)≤φⁿ (por indução a partir de n=0 e n=1), então T(n)≤9φⁿ−7≤9φⁿ.
 Portanto 3φⁿ≤T(n)≤9φⁿ para todo n≥2: T(n)∈Θ(φⁿ), O(φⁿ) e Ω(φⁿ).
 A tabela e o gráfico ilustram a prova; a garantia para todos os n é a indução.
+
+Apesar do tempo exponencial, o espaço auxiliar de `fib` é Θ(n): os dois ramos
+são executados em sequência e apenas um caminho da recursão permanece ativo
+por vez. A profundidade máxima cresce linearmente com n; `fib` não guarda a
+árvore inteira.
+
+### v1 — memoização com buscas repetidas: tempo Θ(n²), espaço Θ(n)
+
+Em [v1.py](src/versoes/v1.py), a memória guarda pares (k, F(k)). Cada termo é
+calculado uma vez, mas localizar um par exige percorrer a lista. Se ele já
+existe, a implementação repete a busca para recuperar sua posição. Para n≥2,
+há n+1 chamadas ao auxiliar e 3n−4 chamadas à busca.
+
+A quantidade linear de chamadas não torna o tempo linear: na volta da
+recursão, as buscas pelos termos já calculados percorrem listas cada vez
+maiores. Seus custos somam Θ(1+2+⋯+n)=Θ(n²), fornecendo tanto o limite inferior
+quanto o superior. A contagem confirma isso: f(2)=45, f(3)=84 e
+f(n)−f(n−1)=8n+23 para n≥4, resultando em 4n²+27n−33 para n≥3.
+
+São armazenados n pares para n≥2, e a pilha tem profundidade Θ(n).
+Lista e pilha coexistem; seus espaços se somam, totalizando Θ(n).
+A memoização reduz o tempo exponencial da v0 para quadrático.
+
+### v2 — reutilização da posição: tempo Θ(n²), espaço Θ(n)
+
+Em [v2.py](src/versoes/v2.py), `indice` guarda o resultado da busca para evitar
+percorrer a lista novamente. Para n≥2, as buscas caem de 3n−4 para 2n−2;
+o número de chamadas ao auxiliar continua n+1. As buscas restantes ainda
+percorrem posições crescentes, cuja soma é Θ(n²).
+
+A contagem é f(2)=47, f(3)=79 e f(n)−f(n−1)=4n+24 para n≥4, fechando em
+2n²+26n−17 para n≥3. A melhoria reduz o coeficiente quadrático de 4 para 2,
+sem mudar a classe. Em n=2, guardar os índices acrescenta duas primitivas;
+a economia sobre v1 começa em n=3. Lista e pilha permanecem Θ(n).
+
+### v3 — memoização com acesso direto: tempo Θ(n), espaço Θ(n)
+
+Em [v3.py](src/versoes/v3.py), a posição k do vetor representa F(k), eliminando
+a busca sequencial. A memória é alocada uma única vez por chamada pública,
+em Θ(n). Cada consulta posterior custa Θ(1). A descida calcula n−1;
+na volta, n−2 já está disponível, exceto na primeira soma, em n=2.
+Assim, há Θ(n) chamadas com trabalho constante em cada uma.
+
+O auxiliar custa A(2)=25 e A(n)=A(n−1)+18 para n≥3, logo A(n)=18n−11.
+Somando a preparação de n+6 primitivas, f(n)=19n−5 para n≥2.
+Tempo Θ(n), incluindo a inicialização do vetor. O vetor e a pilha têm Θ(n)
+posições cada, mantendo o espaço auxiliar em Θ(n).
+
+### v4 — tabulação: tempo Θ(n), espaço Θ(n)
+
+Em [v4.py](src/versoes/v4.py), o laço calcula F(2), F(3), …, F(n) e executa
+exatamente n−1 iterações para n≥2. Cada iteração tem custo constante;
+a inicialização do vetor também custa Θ(n). Os custos se somam, dando Θ(n).
+Contando teste inicial, alocação, atribuições, testes do laço, corpo e retorno:
+
+```text
+f(n) = 1 + (n+3) + 2 + 1 + n + 7(n−1) + (n−1) + 2 = 10n+1, n≥2
+```
+
+A pilha passa a Θ(1), mas o vetor continua ocupando Θ(n) posições.
+Portanto, o espaço auxiliar total permanece Θ(n). A passagem v3→v4 reduz
+constantes e remove a limitação da profundidade de recursão; mantém a classe
+de tempo e a recorrência, com as diferenças de gravação descritas acima.
+
+### v5 — dois termos anteriores: tempo Θ(n), espaço Θ(1)
+
+Em [v5.py](src/versoes/v5.py), o laço também executa n−1 iterações, mas usa
+`a`, `b` e o temporário `c` em vez de guardar todos os termos. Antes de cada
+iteração i, a=F(i−2) e b=F(i−1); atualizar o par exige trabalho constante.
+A contagem é f(n)=1+3+n+5(n−1)+1=6n para n≥2, portanto o tempo é Θ(n).
+
+O número de variáveis é independente de n e não há recursão: espaço auxiliar
+Θ(1) no modelo unitário. Sobre v4, a economia é 4n+1 primitivas para n≥2;
+a classe de tempo continua linear, e a de espaço cai de Θ(n) para Θ(1).
+
+### v6 — fast doubling: tempo Θ(log n), espaço Θ(1)
+
+Em [v6.py](src/versoes/v6.py), o primeiro laço localiza o maior bit de n em
+L iterações. O segundo percorre esses L bits, usando as identidades de
+duplicação para atualizar o par (F(k), F(k+1)). Os laços são sequenciais:
+somam 2L iterações, não L². Cada uma usa uma quantidade constante de operações
+no modelo adotado. Para n≥2, L=Θ(log n), dando tempo Θ(log n).
+
+Se P é o número de bits 1, a contagem exata é 19L+P+8. Para L≥1,
+1≤P≤L; portanto 19L+9≤f(n)≤20L+8. O limite superior ocorre quando todos
+os bits são 1. Esses padrões alteram a contagem, mas não a classe.
+Em n=0, L=P=0 e f(0)=8. São mantidas apenas variáveis locais, sem pilha
+recursiva nem vetor: espaço auxiliar Θ(1) no modelo unitário.
+
+### Alcance da análise em Python
+
+F(n) ocupa Θ(n) bits. Por isso, Θ(1) de espaço em v5/v6 significa um número
+constante de inteiros, não um número constante de bytes: os valores mantidos
+ocupam Θ(n) bits. Em v1–v4, guardar os termos até n−1 ou n já exige Θ(n²)
+bits no total. Somas, multiplicações e divisões sobre esses valores têm custo
+dependente de seu tamanho; Θ(log n) da v6 descreve a quantidade de primitivas,
+não garante tempo real logarítmico para produzir o inteiro exato em Python.
+
+As versões recursivas v0–v3 também estão sujeitas ao limite de recursão do
+interpretador. Isso limita as entradas executáveis, mas não muda as classes
+teóricas. A análise considera somente `fib`: o cálculo de `f(n)`, o contador,
+a conversão do resultado em texto, os gráficos e as funções que constroem
+árvores de execução são procedimentos separados. Em particular, registrar
+a árvore inteira da v0 consome espaço exponencial, e guardar o histórico
+da v5 deixa de ter espaço constante.
 
 ## Correção e conclusão
 

@@ -1,4 +1,13 @@
 
+"""Memoização reutilizando a posição: fib tem tempo Θ(n²), espaço Θ(n).
+
+Modelo unitário, n >= 0 e cache novo a cada chamada. Para n >= 2, há n+1
+chamadas ao auxiliar e 2n-2 buscas. Evitar a segunda busca reduz constantes,
+mas as varreduras restantes ainda somam Θ(1 + 2 + ... + n).
+f(0) = f(1) = 2; f(2) = 47; f(n) = 2n² + 26n - 17 para n >= 3.
+Lista e pilha usam Θ(n) posições; o custo de append é amortizado constante.
+"""
+
 from src.libs.arvore_estructure import NodeFib
 
 

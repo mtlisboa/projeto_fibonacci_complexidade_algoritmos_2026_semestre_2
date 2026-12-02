@@ -1,7 +1,11 @@
-"""Fast doubling; usa apenas as primitivas aritméticas da seção 4 do PDF.
+"""Fast doubling: fib tem tempo Θ(log n) e espaço Θ(1) no modelo unitário.
 
-Para L = bit_length(n), P = quantidade de bits 1: f(n) = 19L + P + 8.
-O limite de pior caso para entradas com L bits é 20L + 8.
+Para n >= 0, L = bit_length(n) e P = quantidade de bits 1, f(n) = 19L+P+8.
+Os dois laços são sequenciais, com L iterações cada. O limite de pior caso
+para entradas com L bits é 20L+8; n=0 tem custo constante, f(0)=8.
+Usa apenas as primitivas aritméticas da seção 4 do PDF. Em Python, produtos
+e divisões não têm custo unitário para inteiros grandes: F(n) tem Θ(n) bits.
+Espaço constante significa quantidade de variáveis, não de bytes.
 """
 
 

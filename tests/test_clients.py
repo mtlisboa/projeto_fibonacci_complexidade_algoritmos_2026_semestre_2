@@ -1,5 +1,6 @@
 """Seleção do cliente, loop do terminal e interação com o app Streamlit."""
 import base64
+import csv
 import json
 import tempfile
 import unittest
@@ -80,7 +81,10 @@ def criar_resultados_de_teste(base):
     metadados = {"modo": "completo", "inicio_local": "2026-11-30T20:00:00-03:00",
                  "inicio_utc": "2026-11-30T23:00:00+00:00"}
     (pasta / "metadados.json").write_text(json.dumps(metadados), encoding="utf-8")
-    (pasta / "ganhos.csv").write_text("referencia;comparada;n;ganho_tempo\nv0;v6;32;100,0\n", encoding="utf-8-sig")
+    reducao_primitivas = str(experimento.v0.f(32) / experimento.v6.f(32)).replace(".", ",")
+    (pasta / "ganhos.csv").write_text(
+        "referencia;comparada;n;tempo_referencia_s;tempo_comparada_s;ganho_tempo;ganho_primitivas\n"
+        f"v0;v6;32;1,0;0,01;100,0;{reducao_primitivas}\n", encoding="utf-8-sig")
     (pasta / "tempos.csv").write_text("versao;n;tempo_s\nv0;32;1,0\nv6;32;0,01\n", encoding="utf-8-sig")
     (pasta / "evolucao.csv").write_text(f"versao;f_1000\nv0;{10**209}\n", encoding="utf-8-sig")
     (pasta / "maquina.txt").write_text("Máquina de teste", encoding="utf-8")
@@ -105,11 +109,15 @@ class BrowserTest(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         return AppTest.from_file(browser.__file__, default_timeout=20).run()
 
-    def test_navegacao_lateral_tem_as_quatro_areas(self):
+    def test_navegacao_lateral_tem_acesso_direto_ao_experimento(self):
         app = self.criar_app()
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(app.sidebar.radio[0].options, list(browser.AREAS))
         self.assertTrue(any(t.value == "Simulação" for t in app.title))
+        navegar(app, "Experimento")
+        self.assertEqual(len(app.exception), 0)
+        self.assertTrue(any(t.value == "Experimento" for t in app.title))
+        self.assertTrue(any(b.label == "Executar experimento" for b in app.button))
         navegar(app, "Testes")
         self.assertEqual(len(app.exception), 0)
         self.assertTrue(any(t.value == "Testes" for t in app.title))
@@ -188,7 +196,7 @@ class BrowserTest(unittest.TestCase):
     def test_coleta_abre_comparacao_e_preserva_inteiros_grandes(self):
         with tempfile.TemporaryDirectory() as base, patch.object(experimento, "PASTA", Path(base)), \
                 patch.object(experimento, "executar_experimento") as executar:
-            app = self.criar_app()
+            app = navegar(self.criar_app(), "Experimento")
 
             def coletar(**kwargs):
                 kwargs["progresso"]("Validação concluída")
@@ -199,6 +207,9 @@ class BrowserTest(unittest.TestCase):
             clicar(app, "Executar experimento")
             self.assertEqual(len(app.exception), 0)
             executar.assert_called_once_with(saida=Path(base).resolve(), completo=True, progresso=ANY)
+            navegar(app, "Simulação")
+            navegar(app, "Experimento")
+            self.assertTrue(any("Coleta concluída" in s.value for s in app.success))
             clicar(app, "Ver resultados da coleta")
             self.assertEqual(len(app.exception), 0)
             self.assertTrue(any(t.value == "Comparação v0–v6" for t in app.title))
@@ -211,9 +222,86 @@ class BrowserTest(unittest.TestCase):
 
     def test_falha_no_experimento_exibe_erro_sem_encerrar_hub(self):
         with patch.object(experimento, "executar_experimento", side_effect=RuntimeError("falha simulada")):
-            app = clicar(self.criar_app(), "Executar experimento")
+            app = clicar(navegar(self.criar_app(), "Experimento"), "Executar experimento")
             self.assertEqual(len(app.exception), 0)
             self.assertTrue(any("falha simulada" in e.value for e in app.error))
+            navegar(app, "Simulação")
+            navegar(app, "Experimento")
+            self.assertTrue(any("falha simulada" in e.value for e in app.error))
+
+    def test_atalhos_abrem_experimento_sem_iniciar_coleta(self):
+        with patch.object(experimento, "executar_experimento") as executar:
+            for area in ("Simulação", "Comparação v0–v6"):
+                with self.subTest(area=area):
+                    app = navegar(self.criar_app(), area)
+                    clicar(app, "Gerar novo experimento")
+                    self.assertEqual(len(app.exception), 0)
+                    self.assertTrue(any(t.value == "Experimento" for t in app.title))
+                    self.assertTrue(any(b.label == "Executar experimento" for b in app.button))
+            executar.assert_not_called()
+
+    def test_experimento_rejeita_pasta_vazia_antes_de_coletar(self):
+        with patch.object(experimento, "executar_experimento") as executar:
+            app = navegar(self.criar_app(), "Experimento")
+            app.sidebar.text_input[0].set_value("   ").run()
+            clicar(app, "Executar experimento")
+            self.assertEqual(len(app.exception), 0)
+            self.assertTrue(any("Informe a pasta" in e.value for e in app.error))
+            executar.assert_not_called()
+
+    def test_falha_da_coleta_remove_sucesso_anterior_e_permite_tentar_novamente(self):
+        with tempfile.TemporaryDirectory() as base, \
+                patch.object(experimento, "executar_experimento",
+                             side_effect=[Path(base), PermissionError("pasta protegida"), Path(base)]) as executar:
+            app = navegar(self.criar_app(), "Experimento")
+            clicar(app, "Executar experimento")
+            self.assertEqual(len(app.success), 1)
+            clicar(app, "Executar experimento")
+            self.assertEqual(len(app.exception), 0)
+            self.assertEqual(len(app.success), 0)
+            self.assertTrue(any("Sem permissão para gravar" in e.value for e in app.error))
+            self.assertFalse(any(b.label == "Ver resultados da coleta" for b in app.button))
+            clicar(app, "Executar experimento")
+            self.assertEqual(len(app.error), 0)
+            self.assertEqual(len(app.success), 1)
+            self.assertEqual(executar.call_count, 3)
+
+    def test_experimento_aguarda_execucao_em_andamento(self):
+        with patch.object(experimento, "executar_experimento") as executar:
+            with experimento.BLOQUEIO_EXPERIMENTO:
+                app = navegar(self.criar_app(), "Experimento")
+                botao = next(b for b in app.button if b.label == "Executar experimento")
+                self.assertTrue(botao.disabled)
+                self.assertTrue(any("execução em andamento" in i.value for i in app.info))
+            app.run()
+            self.assertFalse(next(b for b in app.button if b.label == "Executar experimento").disabled)
+            executar.assert_not_called()
+
+    def test_experimento_web_gera_arquivos_reais_e_abre_resultados(self):
+        # Mantém algoritmos, cinco amostras, contadores e gráficos reais;
+        # reduz somente o alvo de calibração para o teste não levar minutos.
+        with tempfile.TemporaryDirectory() as base, patch.object(experimento, "PASTA", Path(base)), \
+                patch.object(experimento, "TEMPO_MINIMO", 0.0001):
+            app = navegar(self.criar_app(), "Experimento")
+            next(b for b in app.button if b.label == "Executar experimento").click().run(timeout=90)
+            self.assertEqual(len(app.exception), 0)
+            self.assertEqual(len(app.error), 0)
+            self.assertTrue(any("Coleta concluída" in s.value for s in app.success))
+            pastas = [p for p in Path(base).iterdir() if p.is_dir()]
+            self.assertEqual(len(pastas), 1)
+            pasta = pastas[0]
+            for nome in (*browser.GRAFICOS.values(), "medicoes.csv", "contador.csv", "metadados.json"):
+                self.assertGreater((pasta / nome).stat().st_size, 0)
+            with (pasta / "tempos.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+                tempos = list(csv.DictReader(arquivo, delimiter=";"))
+            self.assertEqual({r["versao"] for r in tempos}, {f"v{i}" for i in range(7)})
+            self.assertTrue(all(int(r["repeticoes"]) == 5 for r in tempos))
+            for versao in {r["versao"] for r in tempos}:
+                self.assertGreaterEqual(sum(r["versao"] == versao for r in tempos), 8)
+            clicar(app, "Ver resultados da coleta")
+            self.assertEqual(len(app.exception), 0)
+            self.assertEqual(len(app.error), 0)
+            self.assertTrue(any(t.value == "Comparação v0–v6" for t in app.title))
 
     def test_comparacao_predefinida_mostra_v0_a_v6_sem_coleta_nova(self):
         with tempfile.TemporaryDirectory() as base, patch.object(experimento, "PASTA", Path(base)), \
@@ -224,7 +312,12 @@ class BrowserTest(unittest.TestCase):
             evolucao = app.dataframe[0].value.set_index("versao")
             self.assertEqual(evolucao.loc["v1", "f_1000"], str(experimento.v1.f(1000)))
             self.assertEqual(evolucao.loc["v2", "f_1000"], str(experimento.v2.f(1000)))
-            self.assertTrue(any("Ganho de v0 para v6" in m.value for m in app.markdown))
+            self.assertTrue(any("Fator de aceleração do tempo" in m.value and "15.878.554,57 vezes" in m.value
+                                for m in app.markdown))
+            self.assertTrue(any("Fator de redução de primitivas" in m.value and "12.017.913,40 vezes" in m.value
+                                for m in app.markdown))
+            self.assertTrue(any("16,513977800 s" in m.value and "1,040017700 µs" in m.value
+                                for m in app.markdown))
             executar.assert_not_called()
 
     def test_relatorio_exibe_o_pdf_existente_sem_precisar_de_coletas(self):

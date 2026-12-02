@@ -1,4 +1,13 @@
 
+"""Memoização em lista com buscas repetidas: fib tem tempo Θ(n²), espaço Θ(n).
+
+Modelo unitário, n >= 0 e cache novo a cada chamada. Para n >= 2, há n+1
+chamadas ao auxiliar e 3n-4 buscas. As buscas sequenciais na volta da recursão
+somam Θ(1 + 2 + ... + n), apesar de cada termo ser calculado uma única vez.
+f(0) = f(1) = 2; f(2) = 45; f(n) = 4n² + 27n - 33 para n >= 3.
+Lista e pilha usam Θ(n) posições; o custo de append é amortizado constante.
+"""
+
 from src.libs.arvore_estructure import NodeFib
 
 

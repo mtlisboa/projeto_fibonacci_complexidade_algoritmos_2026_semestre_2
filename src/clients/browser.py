@@ -10,11 +10,11 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from src.libs import experimento
-from src.clients.web import comparacao, relatorio, simulacao
+from src.clients.web import coleta, comparacao, relatorio, simulacao
 from src.clients.web import testes as pagina_testes
 GRAFICOS = comparacao.GRAFICOS  # reexportado para os testes
 
-AREAS = ("Simulação", "Relatório", "Testes", "Comparação v0–v6")
+AREAS = ("Simulação", "Experimento", "Relatório", "Testes", "Comparação v0–v6")
 
 
 def executar(saida=experimento.PASTA, completo=False, porta=8501, headless=False) -> int:
@@ -63,7 +63,9 @@ def renderizar(argv=None):
 
     st.title(area)
     if area == "Simulação":
-        simulacao.renderizar(destino, completo=args.completo)
+        simulacao.renderizar()
+    elif area == "Experimento":
+        coleta.renderizar(destino, completo=args.completo)
     elif area == "Relatório":
         relatorio.renderizar()
     elif area == "Testes":

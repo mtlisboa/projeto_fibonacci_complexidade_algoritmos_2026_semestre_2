@@ -1,3 +1,12 @@
+"""Dois termos anteriores: fib tem tempo Θ(n) e espaço auxiliar Θ(1).
+
+Modelo unitário, n >= 0. O laço faz n-1 iterações de custo constante para
+n >= 2, guardando apenas a, b e o temporário c. f(n) = 6n, ou 2 se n <= 1.
+O espaço é constante em quantidade de variáveis; os inteiros ocupam Θ(n)
+bits em Python. A função que registra a execução guarda histórico à parte.
+"""
+
+
 def fib(n: int) -> int:
     if n <= 1:
         return n

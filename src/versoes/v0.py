@@ -1,4 +1,10 @@
-"""Versão clássica do anexo: T(0) = T(1) = 2; T(n) = T(n-1)+T(n-2)+7."""
+"""Recursão clássica: fib tem tempo Θ(φⁿ) e espaço auxiliar Θ(n).
+
+Modelo unitário, n >= 0 e φ = (1 + sqrt(5)) / 2. A repetição de subproblemas
+gera T(0) = T(1) = 2 e T(n) = T(n-1) + T(n-2) + 7 = 9F(n+1) - 7.
+A pilha guarda um caminho de profundidade linear, não a árvore inteira.
+As classes descrevem fib; registrar a árvore exige espaço Θ(φⁿ).
+"""
 
 
 def fib(n: int) -> int:

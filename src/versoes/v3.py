@@ -1,3 +1,11 @@
+"""Memoização com acesso direto: fib tem tempo Θ(n), espaço auxiliar Θ(n).
+
+Modelo unitário, n >= 0. O vetor é criado uma vez, em Θ(n), e as consultas
+custam Θ(1). Há Θ(n) chamadas com trabalho constante em cada uma.
+O auxiliar custa A(2) = 25 e A(n) = A(n-1) + 18; a preparação custa n+6.
+Assim, f(n) = 19n - 5 para n >= 2, e 2 nos casos base.
+Vetor e pilha têm Θ(n) posições cada, não espaço constante.
+"""
 
 from src.libs.arvore_estructure import NodeFib
 

@@ -1,3 +1,12 @@
+"""Tabulação em vetor: fib tem tempo Θ(n) e espaço auxiliar Θ(n).
+
+Modelo unitário, n >= 0. Inicializar o vetor custa Θ(n), e o laço faz n-1
+iterações de custo constante para n >= 2. f(n) = 10n + 1, ou 2 se n <= 1.
+Eliminar a recursão torna a pilha constante; o vetor ainda ocupa Θ(n).
+As gravações diferem das da v3: o vetor nasce com zeros e inclui F(n).
+"""
+
+
 def fib(n: int) -> int:
     if n <= 1:
         return n
