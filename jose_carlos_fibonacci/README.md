@@ -1,6 +1,6 @@
 # Fibonacci — análise de complexidade (v0 → v6)
 
-**Aluno:** José Carlos · **Matrícula:** [PREENCHER: matrícula]
+**Aluno:** José Carlos da Silva Junior · **Matrícula (RGM):** 49875574
 **UNIPÊ — Centro Universitário de João Pessoa** · Ciência da Computação
 **Disciplina:** Análise e Complexidade de Algoritmos · **Professor(a):** Prof. Dr. Leonardo Angelo · **Semestre:** 2026.2
 **Projeto:** Análise de Complexidade de Algoritmos Clássicos — Tema 7, Fibonacci

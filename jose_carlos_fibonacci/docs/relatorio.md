@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Aluno** | José Carlos |
-| **Matrícula** | [PREENCHER: matrícula] |
+| **Aluno** | José Carlos da Silva Junior |
+| **Matrícula (RGM)** | 49875574 |
 | **Instituição** | UNIPÊ — Centro Universitário de João Pessoa |
 | **Curso** | Ciência da Computação |
 | **Disciplina** | Análise e Complexidade de Algoritmos |
@@ -15,16 +15,21 @@
 
 ---
 
-## Sumário
+## Resumo
 
-1. Introdução
-2. Fundamentação
-3. Metodologia (modelo de custo, testes, experimento)
-4. Implementações e análise matemática (v0 a v6)
-5. Resultados experimentais
-6. Discussão: teoria × medição
-7. Conclusão
-8. Referências
+Este trabalho analisa o cálculo do n-ésimo número de Fibonacci a partir da recursão clássica
+(v0), cuja contagem exata de operações primitivas é f(n) = 9·F(n+1) − 7 ∈ Θ(φⁿ). Seis
+refatorações cumulativas — memoização, busca reversa na memória, acesso direto por índice,
+tabulação, iteração com dois termos e Fast Doubling — reduzem a contagem em n = 1.000 de
+≈ 6,33·10²⁰⁹ para 155 primitivas e levam a classe a Θ(log n). Cada versão tem a f(n) provada,
+conferida por um contador instrumentado e validada por 142 testes automatizados (incluindo
+1.000 entradas aleatórias contra a v0). Medições em CPython 3.12 confirmam a análise da v0
+(base medida 1,621 contra φ = 1,618) e da v1 (expoente 2,09), mostram a v6 158.177× mais
+rápida que a v0 em n = 30 e expõem o limite do modelo unitário: para n grande, o custo das
+operações com inteiros de precisão arbitrária faz v4/v5 crescerem como n^1,9 e a v6 como n^1,6.
+
+**Palavras-chave:** complexidade de algoritmos; notação assintótica; Fibonacci; programação
+dinâmica; Fast Doubling.
 
 ---
 
@@ -149,7 +154,7 @@ n = 0…299 e n = 1.000 (v0: n = 0…25).
 def fib(n):
     if n <= 1:                      # 1
         return n                    # 1
-    return fib(n - 1) + fib(n - 2)  # 2 subtrações + 2 chamadas + soma + return = 6 (+ custo das chamadas)
+    return fib(n - 1) + fib(n - 2)  # 2 subtrações + 2 chamadas + soma + return = 6
 ```
 
 **Contagem linha a linha.** Folha (n ≤ 1): 1 + 1 = **2**. Nó interno: 1 + 6 = **7** mais o custo
@@ -265,7 +270,8 @@ misses de busca 5); na volta, fib(k) chama fib(k−2), que para k ≥ 4 é *hit*
 memo = [2, 3, …, k−1] e k−2 está na posição p = k−4. Há 6 folhas (fib(2) chama fib(1) e fib(0);
 fib(3) chama fib(1)). Para n ≥ 3:
 
-> f₁(n) = 3 + 17(n−1) + 6 + Σ_{k=4}^{n} (4k − 3) = 3 + 17n − 17 + 6 + (2n² − n − 15)
+> f₁(n) = 3 + 17(n−1) + 6 + Σ (4k − 3), com k de 4 a n, = 3 + 17n − 17 + 6 + (2n² − n − 15)
+>
 > **f₁(n) = 2n² + 16n − 23**  (f₁(0) = f₁(1) = 5, f₁(2) = 24).
 
 **Θ(n²):** c₁ = 2 (16n − 23 > 0 para n ≥ 2) e c₂ = 3 (n² − 16n + 23 ≥ 0 para n ≥ 15), n₀ = 15.
@@ -299,7 +305,7 @@ Todo *hit* agora custa 5 + 12 = 17 (constante). Para n ≥ 3:
 **Diferença em n = 1.000:** 2.015.977 → 33.941 (**−1.982.036**, 59× menos). A classe muda de Θ(n²)
 para Θ(n).
 
-**Detalhe honesto:** f₁(n) − f₂(n) = 2n² − 18n + 36 = **2(n−3)(n−6)**. As duas empatam em n = 3 e
+**Observação:** f₁(n) − f₂(n) = 2n² − 18n + 36 = **2(n−3)(n−6)**. As duas empatam em n = 3 e
 n = 6, a v2 é *pior* em n = 4 e 5 (preparar `len(memo) − 1` e achar na posição d = 1 custa mais
 que achar na posição p = 0) e melhor para todo n ≥ 7. O teste `test_v2_so_perde_para_v1_em_n_4_e_5`
 fixa esse fato.
@@ -402,7 +408,7 @@ De Q²ᵏ = (Qᵏ)²: F(2k) = F(k)·(F(k+1) + F(k−1)) = **F(k)·(2F(k+1) − F
 **Contagem.** L = ⌊log₂ n⌋ + 1 bits, s = quantidade de bits 1. Preparação 1 + 2 + 4; o laço testa
 L+1 vezes; cada iteração custa 4 + 4 + 2 + 1 = 11 mais 3 (bit 1) ou 2 (bit 0); return 1:
 
-> **f₆(n) = 14L + 9 + s**  (n ≥ 2). Pior caso, n = 2^L − 1 (s = L): **15L + 9**; melhor, n = 2^(L−1): 14L + 10.
+> **f₆(n) = 14L + 9 + s**  (n ≥ 2). Pior caso, n = 2ᴸ − 1 (s = L): **15L + 9**; melhor, n = 2ᴸ⁻¹: 14L + 10.
 
 **Θ(log n):** 14·log₂ n ≤ 14L + 10 ≤ f₆(n) ≤ 15L + 9 ≤ 15 log₂ n + 24 ≤ 39·log₂ n para n ≥ 2
 (c₁ = 14, c₂ = 39, n₀ = 2, base 2). **Espaço:** Θ(1) variáveis.
