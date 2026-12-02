@@ -16,7 +16,7 @@ tabelas, cinco gráficos, registro das árvores e referências.
 
 PDF e DOCX são gerados a partir de uma coleta, sempre com o código atual. Os
 números, o modo (rápido ou completo) e o maior n comparado vêm da própria coleta.
-Para gerar de novo (os comandos completos estão em [COMANDOS.md](COMANDOS.md)):
+Para gerar de novo:
 
 ```powershell
 .\venv\Scripts\python.exe -m pip install -r requirements-relatorio.txt
