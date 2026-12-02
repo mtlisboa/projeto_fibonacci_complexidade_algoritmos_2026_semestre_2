@@ -7,7 +7,7 @@
 | **Instituição** | UNIPÊ — Centro Universitário de João Pessoa |
 | **Curso** | Ciência da Computação |
 | **Disciplina** | Análise e Complexidade de Algoritmos |
-| **Professor(a)** | [PREENCHER: nome do professor] |
+| **Professor(a)** | Prof. Dr. Leonardo Angelo |
 | **Turma** | [PREENCHER: turma] |
 | **Semestre** | 2026.2 |
 | **Tema** | Tema 7 — Fibonacci (★☆☆) |

@@ -2,7 +2,7 @@
 
 **Aluno:** José Carlos · **Matrícula:** [PREENCHER: matrícula]
 **UNIPÊ — Centro Universitário de João Pessoa** · Ciência da Computação
-**Disciplina:** Análise e Complexidade de Algoritmos · **Professor(a):** [PREENCHER: nome do professor] · **Semestre:** 2026.2
+**Disciplina:** Análise e Complexidade de Algoritmos · **Professor(a):** Prof. Dr. Leonardo Angelo · **Semestre:** 2026.2
 **Projeto:** Análise de Complexidade de Algoritmos Clássicos — Tema 7, Fibonacci
 
 ## Objetivo
