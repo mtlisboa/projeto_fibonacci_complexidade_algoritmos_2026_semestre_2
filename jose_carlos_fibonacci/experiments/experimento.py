@@ -141,7 +141,7 @@ def executar(saida: Path, modo: str = "padrao", log=print) -> Path:
 
 def _csv(caminho: Path, linhas: list[dict]) -> None:
     with caminho.open("w", newline="", encoding="utf-8") as fp:
-        w = csv.DictWriter(fp, fieldnames=list(linhas[0]))
+        w = csv.DictWriter(fp, fieldnames=list(linhas[0]), lineterminator="\n")
         w.writeheader()
         for l in linhas:
             w.writerow({k: (f"{v:.6g}" if isinstance(v, float) else v) for k, v in l.items()})
