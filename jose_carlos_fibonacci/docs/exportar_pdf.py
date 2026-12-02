@@ -1,7 +1,7 @@
-"""Exporta docs/relatorio.md para docs/relatorio.pdf (Markdown -> HTML -> PDF).
+"""Exporta docs/relatorio.md para docs/relatorio.pdf (Markdown -> HTML -> PDF) e docs/relatorio.docx.
 
 Uso (na pasta jose_carlos_fibonacci):  python docs/exportar_pdf.py
-Dependências: Markdown e xhtml2pdf (requirements.txt).
+Dependências: Markdown, xhtml2pdf e pypandoc_binary (requirements.txt).
 """
 from pathlib import Path
 
@@ -47,5 +47,14 @@ def exportar(origem: Path = DOCS / "relatorio.md", destino: Path = DOCS / "relat
     return destino
 
 
+def exportar_docx(origem: Path = DOCS / "relatorio.md", destino: Path = DOCS / "relatorio.docx") -> Path:
+    """Versão editável (Word) via pandoc embutido no pacote pypandoc_binary."""
+    import pypandoc
+    pypandoc.convert_file(str(origem), "docx", outputfile=str(destino),
+                          extra_args=[f"--resource-path={origem.parent}"])
+    return destino
+
+
 if __name__ == "__main__":
     print(exportar())
+    print(exportar_docx())

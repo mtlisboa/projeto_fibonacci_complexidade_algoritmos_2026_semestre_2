@@ -3,3 +3,4 @@ matplotlib==3.11.2   # gráficos dos experimentos
 pytest==9.2.0        # testes automatizados
 Markdown==3.11.4     # exportação do relatório (Markdown -> HTML)
 xhtml2pdf==0.2.29    # exportação do relatório (HTML -> PDF)
+pypandoc_binary==1.17  # exportação do relatório (Markdown -> DOCX)

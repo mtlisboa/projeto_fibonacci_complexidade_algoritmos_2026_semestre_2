@@ -79,7 +79,7 @@ python -m experiments.experimento          # mede e grava results/*.csv e result
 ```
 
 ```bash
-python docs/exportar_pdf.py                # regenera docs/relatorio.pdf a partir do Markdown
+python docs/exportar_pdf.py                # regenera docs/relatorio.pdf e docs/relatorio.docx
 ```
 
 Para medições estáveis: rode com a máquina ociosa e na tomada. Os tempos variam entre
@@ -112,7 +112,8 @@ jose_carlos_fibonacci/
 ├── docs/
 │   ├── fase0_analise.md    # análise do repositório de referência (antes de codar)
 │   ├── relatorio.md        # relatório acadêmico
-│   ├── relatorio.pdf       # exportação do relatório
+│   ├── relatorio.pdf       # exportação do relatório (PDF)
+│   ├── relatorio.docx      # exportação editável (Word)
 │   └── exportar_pdf.py
 └── requirements.txt
 ```
