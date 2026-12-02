@@ -4,7 +4,7 @@ Teste de equivalência e do contador de todas as versões (Etapa 3 do projeto).
 1. Referência: a v0 é conferida contra valores conhecidos de Fibonacci.
 2. Casos de borda: todas as versões comparadas com a v0.
 3. 1.000 n aleatórios: todas as versões comparadas com a v0.
-4. n grandes (até 90): v1, v2 e v4 a v6 são comparadas com a v3, já validada
+4. n grandes (até 90): v1 a v3, v5 e v6 são comparadas com a v4, já validada
    contra a v0 nos itens 2 e 3, e com valores conhecidos.
 5. Contador: em cada versão, as primitivas contadas batem com a f(n).
 6. Tabela de evolução: versão | o que mudou | f(n) | classe | f(1.000).
@@ -33,7 +33,7 @@ CONHECIDOS = {0: 0, 1: 1, 2: 1, 3: 2, 4: 3, 5: 5, 10: 55, 20: 6765,
               25: 75025, 50: 12586269025, 90: 2880067194370816120}
 
 BORDA = [0, 1, 2, 3, 4, 5,           # casos base e primeiros recursivos
-         6, 7,                       # par e ímpar (v5)
+         6, 7,                       # par e ímpar
          8, 15, 16,                  # potência de 2 e 2^k - 1 (v6)
          24, 25]                     # maiores que a v0 aguenta rápido
 BORDA_GRANDE = [31, 32, 63, 64, 89, 90]
@@ -84,25 +84,25 @@ def teste_grandes() -> None:
     rng = random.Random(90)
     ns = BORDA_GRANDE + [rng.randint(26, 90) for _ in range(1000)]
     for n in ns:
-        ref = v3.fib(n)
-        for v in [v1, v2, v4, v5, v6]:
-            confere(v.fib(n) == ref, f"{nome(v)} != v3 em n = {n}")
+        ref = v4.fib(n)
+        for v in [v1, v2, v3, v5, v6]:
+            confere(v.fib(n) == ref, f"{nome(v)} != v4 em n = {n}")
     for n, esperado in CONHECIDOS.items():
         for v in RAPIDAS:
             confere(v.fib(n) == esperado, f"{nome(v)} errou F({n})")
     print("  1.000 sorteios em 26..90, casos de borda e valores conhecidos.")
-    print("  Referência: v3, validada contra v0 nas etapas anteriores.")
+    print("  Referência: v4, validada contra v0 nas etapas anteriores.")
 
 
 def teste_contador() -> None:
     limites = {v0: 25}
     for v in VERSOES:
         ns = range(limites.get(v, 90) + 1)
-        if v in (v3, v4, v5, v6):
+        if v in (v4, v5, v6):
             ns = list(ns) + [1000]   # confere também o f(1.000) da tabela
         for n in ns:
             resultado, contado = v.contar(n)
-            confere(resultado == v3.fib(n), f"{nome(v)}.contar errou F({n})")
+            confere(resultado == v4.fib(n), f"{nome(v)}.contar errou F({n})")
             confere(contado == v.f(n),
                     f"{nome(v)}: contador {contado} != f({n}) = {v.f(n)}")
     for n in [1, 3, 7, 15, 31, 63]:  # pior caso da v6: todos os bits 1
@@ -116,9 +116,9 @@ def tabela_evolucao() -> None:
         ("v0", "recursão clássica", "T(n-1)+T(n-2)+7", "Θ(φⁿ)"),
         ("v1", "lista: duas buscas", "4n²+27n-33 (n>=3)", "Θ(n²)"),
         ("v2", "lista: uma busca", "2n²+26n-17 (n>=3)", "Θ(n²)"),
-        ("v3", "iterativo com vetor", "10n+1", "Θ(n)"),
-        ("v4", "só 2 variáveis", "6n", "Θ(n)"),
-        ("v5", "2 passos por volta", "6⌊n/2⌋+9", "Θ(n)"),
+        ("v3", "vetor: acesso direto", "19n-5", "Θ(n)"),
+        ("v4", "tabulação (sem recursão)", "10n+1", "Θ(n)"),
+        ("v5", "só 2 variáveis", "6n", "Θ(n)"),
         ("v6", "fast doubling", "20L+8 (limite)", "Θ(log n)"),
     ]
     def custo(valor: int) -> str:

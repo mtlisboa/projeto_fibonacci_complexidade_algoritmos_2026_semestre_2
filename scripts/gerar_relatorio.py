@@ -119,6 +119,8 @@ def gerar_pdf(conteudo, destino):
                              Paragraph("Complexidade de Algoritmos · Projeto prático · 2026.2", estilos["note"]),
                              Spacer(1, 18), Paragraph(_texto_pdf(meta["titulo"]), estilos["cover"]),
                              Paragraph(_texto_pdf(meta.get("subtitulo", "")), estilos["p"]), Spacer(1, 15)])
+            if meta.get("integrantes"):
+                historia.extend([Paragraph(f"<b>{_texto_pdf(meta['integrantes'])}</b>", estilos["p"]), Spacer(1, 6)])
             if bloco.get("text"):
                 historia.append(Paragraph(_texto_pdf(bloco["text"]), estilos["p"]))
             historia.extend([Spacer(1, 15),
@@ -250,7 +252,7 @@ def gerar_docx(conteudo, destino):
     meta = conteudo["metadata"]
     doc.core_properties.title = meta["titulo"]
     doc.core_properties.subject = meta.get("subtitulo", "")
-    doc.core_properties.author = "Projeto Fibonacci"
+    doc.core_properties.author = meta.get("integrantes", "Projeto Fibonacci").removeprefix("Integrantes: ")
     for bloco in conteudo["blocks"]:
         tipo = bloco["type"]
         if tipo == "cover":
@@ -258,6 +260,8 @@ def gerar_docx(conteudo, destino):
             p.paragraph_format.space_before = Pt(65)
             doc.add_paragraph(meta["titulo"], "Title")
             doc.add_paragraph(meta.get("subtitulo", ""))
+            if meta.get("integrantes"):
+                doc.add_paragraph().add_run(meta["integrantes"]).bold = True
             if bloco.get("text"):
                 doc.add_paragraph(bloco["text"])
             doc.add_paragraph(f"Coleta selecionada: {meta['coleta']}", "Caption")

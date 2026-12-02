@@ -1,15 +1,20 @@
+"""Tabulação: preenche o mesmo vetor da v3 com um laço, sem recursão.
+
+A v3 grava as posições 1, 0, 2, 3, ..., n-1 na volta da recursão; a v4 grava
+1, 2, ..., n na mesma ordem crescente. Mesmos subproblemas, mesma recorrência
+e mesma memória; sai apenas a pilha de chamadas.
+f(n)=2 se n<=1; 10n+1 se n>=2.
+"""
 def fib(n: int) -> int:
     if n <= 1:
         return n
-    a = 0
-    b = 1
+    f = [0] * (n + 1)
+    f[1] = 1
     i = 2
     while i <= n:
-        c = a + b
-        a = b
-        b = c
+        f[i] = f[i - 1] + f[i - 2]
         i += 1
-    return b
+    return f[n]
 
 
 contagem: int = 0
@@ -21,25 +26,21 @@ def _fib_contado(n: int) -> int:
         contagem += 2
         return n
     contagem += 1
-    a = 0
-    contagem += 1
-    b = 1
-    contagem += 1
+    f = [0] * (n + 1)
+    contagem += 2 + (n + 1)
+    f[1] = 1
+    contagem += 2
     i = 2
     contagem += 1
     while i <= n:
         contagem += 1
-        c = a + b
-        contagem += 2
-        a = b
-        contagem += 1
-        b = c
-        contagem += 1
+        f[i] = f[i - 1] + f[i - 2]
+        contagem += 7
         i += 1
         contagem += 1
     contagem += 1
-    contagem += 1
-    return b
+    contagem += 2
+    return f[n]
 
 
 def contar(n: int) -> tuple[int, int]:
@@ -50,7 +51,7 @@ def contar(n: int) -> tuple[int, int]:
 
 
 def f(n: int) -> int:
-    return 2 if n <= 1 else 6 * n
+    return 2 if n <= 1 else 10 * n + 1
 
 
 from src.libs.arvore_estructure import NodeFib
@@ -66,15 +67,13 @@ def fib_registrado_three(n: int, no: NodeFib) -> int:
     if n <= 1:
         no.result = n
         return n
-    a = 0
-    b = 1
-    etapa = NodeFib(1, result=b)
+    f = [0] * (n + 1)
+    f[1] = 1
+    etapa = NodeFib(1, result=1)
     i = 2
     while i <= n:
-        c = a + b
-        etapa = NodeFib(i, result=c, left=etapa, right=NodeFib(i - 2, result=a))
-        a = b
-        b = c
+        f[i] = f[i - 1] + f[i - 2]
+        etapa = NodeFib(i, result=f[i], left=etapa, right=NodeFib(i - 2, result=f[i - 2]))
         i += 1
-    no.left, no.right, no.result = etapa.left, etapa.right, b
-    return b
+    no.left, no.right, no.result = etapa.left, etapa.right, f[n]
+    return f[n]

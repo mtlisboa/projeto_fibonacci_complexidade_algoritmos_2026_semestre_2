@@ -1,4 +1,10 @@
-"""Monta o conteúdo do relatório a partir do código e de uma coleta auditada."""
+"""Monta o conteúdo do relatório a partir do código e de uma coleta auditada.
+
+Uso (na raiz):
+  python scripts/preparar_conteudo_relatorio.py --coleta resultados/AAAA-MM-DD_HH-MM-SS
+Sem --coleta, usa a pasta mais recente de resultados/ que já tenha sido
+validada por scripts/validar_coleta.py.
+"""
 import argparse
 import csv
 import inspect
@@ -10,9 +16,10 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
-from src.versoes import v0, v1, v2, v3, v4, v5, v6
+from src.versoes import v0, v1, v2, v3, v4, v5, v6  # noqa: E402
 
 VERSOES = [v0, v1, v2, v3, v4, v5, v6]
+INTEGRANTES = ["Genilson Pereira", "José Carlos", "Matheus Lira", "Matheus Henrique"]
 
 
 def ler_csv(pasta, nome):
@@ -36,10 +43,30 @@ def codigo(funcao):
     return inspect.getsource(funcao).strip()
 
 
+def custo_tabela(versao, n):
+    return versao.f_pior(n) if versao is v6 else versao.f(n)
+
+
+def limiar(anterior, atual, ate=3000):
+    """Menor n a partir do qual a versão atual custa estritamente menos (até 'ate')."""
+    for n in range(ate):
+        if all(custo_tabela(atual, m) < custo_tabela(anterior, m) for m in range(n, ate)):
+            return n
+    return None
+
+
+def coleta_padrao():
+    pastas = sorted(p for p in (RAIZ / "resultados").iterdir()
+                    if (p / "validacao_relatorio_atualizado.json").is_file())
+    if not pastas:
+        raise SystemExit("Nenhuma coleta validada. Rode antes: python scripts/validar_coleta.py")
+    return pastas[-1]
+
+
 def montar(pasta):
     meta = json.loads((pasta / "metadados.json").read_text(encoding="utf-8"))
     validacao = json.loads((pasta / "validacao_relatorio_atualizado.json").read_text(encoding="utf-8"))
-    assert validacao["codigo_saida"] == 0 and not validacao["problemas"]
+    assert validacao["codigo_saida"] == 0 and not validacao["problemas"], "A coleta não passou na validação."
     tempos = ler_csv(pasta, "tempos.csv")
     medicoes = ler_csv(pasta, "medicoes.csv")
     contadores = ler_csv(pasta, "contador.csv")
@@ -51,11 +78,22 @@ def montar(pasta):
     data = datetime.fromisoformat(meta["inicio_local"]).strftime("%d/%m/%Y às %H:%M:%S")
     atualizado = datetime.fromisoformat(validacao["data_validacao"]).strftime("%d/%m/%Y")
     testes, verificacoes = validacao["testes_unittest"], validacao["verificacoes_equivalencia"]
+    completo = meta["modo"] == "completo"
+    modo = "completo" if completo else "rápido"
+    n_v0 = meta["n_v0"]
+    nm = max(n_v0)                     # maior n medido em todas as versões
+    n_outras = meta["n_iterativas"]
 
     def t(versao, n):
         return valor(dados[versao, n]["tempo_s"])
 
-    ganho = t("v0", 32) / t("v6", 32)
+    ganho = t("v0", nm) / t("v6", nm)
+    ganhos_consec = [(i, t(f"v{i}", nm) / t(f"v{i+1}", nm)) for i in range(6)]
+    maior_i, maior_g = max(ganhos_consec, key=lambda x: x[1])
+    regressoes = [(i, n) for i in range(1, 5) for n in ns
+                  if (f"v{i}", n) in dados and (f"v{i+1}", n) in dados and t(f"v{i+1}", n) > t(f"v{i}", n)]
+    vence_v6 = next((n for n in ns if t("v6", n) < t("v5", n)
+                     and all(t("v6", m) < t("v5", m) for m in ns if m >= n)), None)
     b = []
 
     def add(tipo, texto="", **extra):
@@ -86,7 +124,7 @@ def montar(pasta):
     p("Este relatório segue as cinco etapas do projeto prático da disciplina. A versão 0 é a tradução do algoritmo clássico do anexo do tema 7. As seis refatorações são apresentadas em sequência, com trechos antes/depois, argumento de correção, contagem e classe assintótica [1].")
     tabela(["Parte", "Conteúdo"], [
         ["1. Análise da v0", "Modelo de primitivas, recorrência, solução exata e prova de Θ com constantes e gráfico."],
-        ["2. Refatorações", "Memoização com busca linear; eliminação de buscas redundantes; tabulação; redução de memória; dois passos por volta; fast doubling."],
+        ["2. Refatorações", "Memoização com busca linear; eliminação da busca repetida; acesso direto; tabulação; redução de memória; fast doubling."],
         ["3. Correção", "Equivalência automática, contadores, testes e registro das árvores de execução."],
         ["4. Experimento", "Ambiente, protocolo, tabelas e cinco gráficos da coleta selecionada."],
         ["5. Conclusão", "Ganhos, mudanças de classe e diferenças entre teoria e medição."],
@@ -94,8 +132,8 @@ def montar(pasta):
     ], [0.28, 0.72])
     h("Notação e alcance")
     p("F(n) é o valor de Fibonacci; Tᵢ(n) ou fᵢ(n) é a quantidade de primitivas da versão vi. O parâmetro n é um inteiro não negativo. Θ descreve o crescimento no modelo de custo unitário adotado pela disciplina, e não a complexidade em bits dos inteiros Python.")
-    p(f"Os resultados de tempo pertencem exclusivamente à coleta {coleta}, iniciada em {data}, no modo rápido. Ela contém {len(tempos)} medianas e {len(medicoes)} amostras. Os testes foram reexecutados na atualização: {numero(testes)} testes e {numero(verificacoes)} verificações, sem falhas [2–4].")
-    add("note", "Nesta revisão, v1 e v2 usam listas de pares com busca sequencial real. As antigas versões com casos base/identidade algébrica ou dicionários não descrevem o código atual. A coleta é rápida: v0 termina em n=32, sem extrapolação dos tempos até 40 ou 90.")
+    p(f"Os resultados de tempo pertencem exclusivamente à coleta {coleta}, iniciada em {data}, no modo {modo}. Ela contém {len(tempos)} medianas e {len(medicoes)} amostras. Os testes foram reexecutados sobre o código desta versão: {numero(testes)} testes e {numero(verificacoes)} verificações, sem falhas [2–4].")
+    add("note", f"Na v0, a coleta vai até n={nm}; as demais versões vão até n={max(n_outras)}. Não há extrapolação de tempos para entradas que não foram medidas.")
 
     pagina("1. Etapa 1 — análise da versão 0", "h1")
     p("O problema é definido por F(0)=0, F(1)=1 e F(n)=F(n−1)+F(n−2). A função abaixo preserva o algoritmo de partida do enunciado [1, p. 11].")
@@ -109,29 +147,30 @@ def montar(pasta):
     ], [0.4, 0.42, 0.18])
     p("T₀(0)=T₀(1)=2; T₀(n)=T₀(n−1)+T₀(n−2)+7, para n≥2. Para cada n existe uma execução determinística: melhor e pior caso coincidem quando o tamanho é o próprio n.")
     tabela(["n", "T₀(n−1)", "T₀(n−2)", "Local", "T₀(n)"],
-           [[n, "—" if n<2 else v0.f(n-1), "—" if n<2 else v0.f(n-2), 2 if n<2 else 7, v0.f(n)] for n in range(9)])
+           [[n, "—" if n < 2 else v0.f(n-1), "—" if n < 2 else v0.f(n-2), 2 if n < 2 else 7, v0.f(n)] for n in range(9)])
 
     pagina("1.2 Solução exata e prova de Θ")
     p("Defina S(n)=T₀(n)+7. Então S(n)=S(n−1)+S(n−2), com S(0)=S(1)=9. Logo S(n)=9F(n+1), e T₀(n)=9F(n+1)−7.")
     p("Escolhemos g(n)=φⁿ, φ=(1+√5)/2, c₁=3, c₂=9 e n₀=2. No limite superior, F(n+1)≤φⁿ vale em n=0 e n=1 e é preservada por indução, pois φ²=φ+1. Assim T₀(n)≤9φⁿ−7≤9φⁿ.")
     p("No limite inferior, T₀(2)=11≥3φ² e T₀(3)=20≥3φ³. Supondo os dois termos anteriores limitados inferiormente, T₀(n)≥3φⁿ⁻¹+3φⁿ⁻²+7≥3φⁿ. Portanto 3φⁿ≤T₀(n)≤9φⁿ para todo n≥2: T₀(n)∈Θ(φⁿ), O(φⁿ) e Ω(φⁿ).")
     tabela(["n", "3φⁿ", "T₀(n)", "9φⁿ"],
-           [[r["n"], numero(valor(r["c1_g"]),2), numero(int(valor(r["f_n"]))), numero(valor(r["c2_g"]),2)] for r in theta if int(r["n"]) in (2,3,5,10,20,30,40)])
+           [[r["n"], numero(valor(r["c1_g"]), 2), numero(int(valor(r["f_n"]))), numero(valor(r["c2_g"]), 2)]
+            for r in theta if int(r["n"]) in (2, 3, 5, 10, 20, 30, 40)])
     fig("grafico_theta_v0.png", "Figura 1 — Limites de Θ da v0. Eixo vertical logarítmico. Fonte: theta_v0.csv. A prova é a indução; a tabela e a figura ilustram as desigualdades.", 240)
 
     pagina("2. Etapa 2 — seis refatorações cumulativas", "h1")
-    p("A sequência v0→v1→v2→v3→v4→v5→v6 mantém a saída F(n). A v1 introduz programação dinâmica por memoização; v2–v5 refinam essa estratégia; v6 passa ao fast doubling. Não se exige mudança de classe a cada passo: uma redução de constantes também conta [1, p. 2].")
+    p("A sequência v0→v1→v2→v3→v4→v5→v6 mantém a saída F(n). A v1 introduz programação dinâmica por memoização; v2–v5 refinam essa estratégia, cada uma mudando uma única coisa; v6 passa ao fast doubling. Não se exige mudança de classe a cada passo: uma redução de constantes também conta [1, p. 2].")
     tabela(["Transição", "Alteração", "Classificação adotada"], [
         ["v0→v1", "Memorizar subproblemas em lista", "1ª troca de estratégia"],
-        ["v1→v2", "Reutilizar a posição encontrada", "Melhoria interna"],
-        ["v2→v3", "Calcular a recorrência de baixo para cima", "Melhoria da programação dinâmica"],
-        ["v3→v4", "Guardar apenas os dois termos necessários", "Melhoria interna"],
-        ["v4→v5", "Executar dois passos por volta", "Melhoria interna"],
+        ["v1→v2", "Não repetir a busca: reutilizar a posição encontrada", "Melhoria interna (trabalho repetido)"],
+        ["v2→v3", "Trocar a busca sequencial pelo acesso direto memoria[k]", "Melhoria interna (busca desnecessária)"],
+        ["v3→v4", "Preencher o mesmo vetor com um laço, sem recursão", "Melhoria interna (mesma ordem de cálculo)"],
+        ["v4→v5", "Guardar apenas os dois termos necessários", "Melhoria interna (variáveis locais)"],
         ["v5→v6", "Usar identidades de duplicação", "2ª troca de estratégia"],
-    ], [0.17,0.43,0.4])
-    p("A classificação de v2→v3 é metodológica: memoização e tabulação resolvem os mesmos subproblemas pela mesma recorrência. A v3 altera a ordem e a representação, eliminando recursão e busca linear. O enunciado não define expressamente essa fronteira; se tabulação for considerada outra estratégia pelo avaliador, a contagem passa a três. A justificativa precisa acompanhar a entrega, sem presumir aprovação prévia.")
+    ], [0.14, 0.48, 0.38])
+    p("A passagem da memoização para a tabulação foi dividida em dois passos para que cada um mude uma única coisa. Na v3, as chaves da memória são sempre 0, 1, …, n; a posição de F(k) é o próprio k, e a busca sequencial torna-se desnecessária. A recursão, a ordem de cálculo e os subproblemas continuam os da v2. Na v4, sai apenas a pilha de chamadas: a v3 já preenche o vetor de baixo para cima, gravando as posições 1, 0, 2, 3, …, n−1 na volta da recursão, e a v4 grava 1, 2, …, n na mesma ordem crescente, com um laço. Mesmos subproblemas, mesma recorrência, mesma memória e mesma ordem — por isso a classificamos como melhoria do próprio algoritmo, e não como nova estratégia. A ordem de escrita é conferida automaticamente pelo teste test_v4_preenche_o_vetor_na_mesma_ordem_da_v3.")
     tabela(["Versão", "f(n)", "Classe Θ", "f(1.000)"],
-           [[r["versao"],r["f_n"],r["classe_theta"],cientifico(int(r["f_1000"]))] for r in evolucao], [0.12,0.49,0.15,0.24])
+           [[r["versao"], r["f_n"], r["classe_theta"], cientifico(int(r["f_1000"]))] for r in evolucao], [0.12, 0.49, 0.15, 0.24])
     p("Na v6, f(1.000) exata é 204. A tabela de evolução usa 208, o envelope para entradas com dez bits. Os grandes valores da v0 estão arredondados nesta tabela; o apêndice mostra os inteiros exatos.")
 
     pagina("2.1 v1 — memoização com busca linear")
@@ -151,12 +190,12 @@ def montar(pasta):
         ["Cada registro que não corresponde", "4: teste, acesso, comparação, incremento"],
         ["Encontrado na posição p, começando em zero", "Bsucesso(p)=4p+7"],
         ["Não encontrado em m registros", "Bfalha(m)=4m+5"],
-    ], [0.52,0.48])
+    ], [0.52, 0.48])
     p("Cada chamada pública não trivial tem 4 primitivas de preparação: teste inicial, atribuição da lista vazia, chamada do auxiliar e return. No auxiliar, o caso base custa 2. Para cada termo ausente, a busca e o teste custam 3+B, a chamada/atribuição custam 3 mais a recursão e o armazenamento custa 4: total 10+B mais a recursão. Um termo encontrado custa (3+B)+(4+B)=7+2B.")
     p("Na descida recursiva, a primeira busca de cada chamada falha com lista vazia (B=5). Em n=2, o segundo termo também falta, mas a lista já tem um par (B=9). Em n=3, a busca do segundo termo encontra o índice 1 na posição 0 (B=7). Para n≥4, o índice n−2 está na posição n−2, e B=4n−1.")
     p("Incluindo a preparação pública: f₁(0)=f₁(1)=2; f₁(2)=45; f₁(3)=84. Para n≥4: f₁(n)−f₁(n−1)=8n+23. Somando a progressão desde n=3, f₁(n)=4n²+27n−33, para n≥3. Portanto f₁∈Θ(n²), O(n²) e Ω(n²). A lista e a pilha recursiva ocupam Θ(n) no modelo unitário.")
-    tabela(["Em n=1.000", "Primitivas"], [["v0",cientifico(v0.f(1000))],["v1",numero(v1.f(1000))],["Redução",cientifico(v0.f(1000)-v1.f(1000))]])
-    p("A v1 reduz f(n) em relação à v0 para todo n≥10. Esse limiar não significa menor custo em todas as entradas pequenas; os casos n=0 e n=1 empatam e algumas entradas iniciais têm custo maior.")
+    tabela(["Em n=1.000", "Primitivas"], [["v0", cientifico(v0.f(1000))], ["v1", numero(v1.f(1000))], ["Redução", cientifico(v0.f(1000)-v1.f(1000))]])
+    p(f"A v1 reduz f(n) em relação à v0 para todo n≥{limiar(v0, v1)}. Esse limiar não significa menor custo em todas as entradas pequenas; os casos n=0 e n=1 empatam e algumas entradas iniciais têm custo maior.")
 
     pagina("2.2 v2 — eliminar a segunda busca")
     p("A v2 mantém a mesma lista, a mesma ordem de armazenamento e o mesmo esquema recursivo da v1. A alteração é guardar o índice retornado pela primeira busca e reutilizá-lo no acesso. O ajuste abaixo é aplicado tanto a n−1 quanto a n−2.")
@@ -167,42 +206,46 @@ def montar(pasta):
     p("Correção: a posição identifica o mesmo par retornado pela segunda busca da v1, e a memória não é modificada entre a consulta e a leitura. Os ramos de cálculo e armazenamento permanecem iguais. Para n≥2, ambas fazem n+1 chamadas ao auxiliar; a v1 executa 3n−4 buscas e a v2, 2n−2. A economia é de n−2 buscas, e não de chamadas recursivas.")
     p("Na v2, cada termo ausente custa 11+B mais a recursão; cada termo encontrado, 6+B. A mesma análise das posições fornece f₂(0)=f₂(1)=2; f₂(2)=47; f₂(3)=79; f₂(n)−f₂(n−1)=4n+24 para n≥4. Logo f₂(n)=2n²+26n−17 para n≥3. Tempo Θ(n²), espaço auxiliar Θ(n).")
     p("A diferença é f₁(n)−f₂(n)=2n²+n−16, positiva para n≥3. Em n=2 não há busca redundante para eliminar, e as atribuições de indice acrescentam duas primitivas: 47 contra 45. Assim, a melhoria não é estrita em toda entrada pequena.")
-    tabela(["Em n=1.000", "Primitivas"], [["v1",numero(v1.f(1000))],["v2",numero(v2.f(1000))],["Redução",numero(v1.f(1000)-v2.f(1000))]])
+    tabela(["Em n=1.000", "Primitivas"], [["v1", numero(v1.f(1000))], ["v2", numero(v2.f(1000))], ["Redução", numero(v1.f(1000)-v2.f(1000))]])
 
-    pagina("2.3 v3 — tabulação com vetor")
-    p("A v3 transforma a programação dinâmica sob demanda em preenchimento de baixo para cima. Cada F(i) é calculado uma vez em um vetor indexado, eliminando buscas sequenciais e chamadas recursivas.")
-    h("Antes · v2: consultar ou calcular cada dependência")
-    code("indice = _buscar_indice(n - 1, memoria)\nif indice >= 0:\n    anterior = memoria[indice][1]\nelse:\n    anterior = _fib_memoria(n - 1, memoria)\n    memoria.append((n - 1, anterior))\n# O mesmo processo e aplicado a n - 2.")
+    pagina("2.3 v3 — acesso direto à memória")
+    p("Na v2, a memória guarda pares (k, F(k)) e precisa ser percorrida para achar um índice. Mas as chaves são sempre 0, 1, …, n: a posição de F(k) pode ser o próprio k. A v3 troca a lista de pares por um vetor de n+1 posições, em que memoria[k] guarda F(k) e −1 marca “ainda não calculado”. A busca sequencial deixa de ser necessária; a recursão, a ordem de cálculo e os subproblemas continuam os da v2.")
+    h("Antes · v2: procurar a posição do termo")
+    code("indice = _buscar_indice(n - 1, memoria)\nif indice >= 0:\n    anterior = memoria[indice][1]\nelse:\n    anterior = _fib_memoria(n - 1, memoria)\n    memoria.append((n - 1, anterior))")
     h("Depois · v3")
-    code(codigo(v3.fib))
-    p("Correção pelo invariante: antes da iteração i, f[k]=F(k) para todo 0≤k<i. A atribuição calcula F(i) pela recorrência e preserva o invariante. Ao terminar, f[n]=F(n). Os casos n≤1 continuam tratados antes do vetor.")
-    p("Para n≥2: teste inicial 1; criação de [0]*(n+1), n+3; f[1]=1, 2; i=2, 1; testes do while, n; soma/acessos/atribuição, 7(n−1); incrementos, n−1; retorno, 2. Total f₃(n)=10n+1; para n≤1, custo 2. Tempo Θ(n), espaço Θ(n).")
-    p("Para n≥3, f₂(n)−f₃(n)=2n²+16n−18. A redução também vale em n=2: 47−21=26. Em n=1.000, a contagem cai de 2.025.983 para 10.001: 2.015.982 primitivas a menos.")
+    code(codigo(v3.fib) + "\n\n" + codigo(v3._fib_memoria))
+    p("Correção: memoria[k] só deixa de ser −1 quando recebe F(k), calculado pela mesma recorrência; como F(k)≥0, o marcador −1 nunca se confunde com um valor válido. Ler memoria[k] devolve exatamente o valor que a v2 encontraria no par (k, F(k)).")
+    p("Contagem: a preparação custa n+6 (teste inicial; criação de [−1]*(n+1), n+3, como na criação do vetor da v4; chamada e return, 2). No auxiliar, o caso base custa 2. Cada chamada com n≥3 custa 18 mais a recursão: teste inicial 1; consulta de n−1 (subtração, acesso, comparação) 3; termo ausente, chamada/atribuição 3 e gravação 3; consulta de n−2, 3; termo presente, leitura 3; soma e return 2. Em n=2 os dois termos faltam: T(2)=25. Logo o auxiliar custa 18n−11, e f₃(n)=19n−5 para n≥2 (2 para n≤1). Tempo Θ(n), espaço Θ(n).")
+    p(f"A diferença é f₂(n)−f₃(n)=2n²+7n−12 para n≥3 (em n=2, 47 contra 33). A classe cai de Θ(n²) para Θ(n): é esta mudança que elimina a busca sequencial. Em n=1.000, a contagem cai de {numero(v2.f(1000))} para {numero(v3.f(1000))}: {numero(v2.f(1000)-v3.f(1000))} primitivas a menos.")
 
-    pagina("2.4 v4 — guardar somente dois termos")
-    p("Para obter F(i), só são necessários F(i−2) e F(i−1). A v4 substitui o vetor inteiro por duas variáveis e um temporário, mantendo o cálculo sequencial da v3.")
-    h("Antes · v3: estado no vetor")
-    code("f = [0] * (n + 1)\nf[1] = 1\ni = 2\nwhile i <= n:\n    f[i] = f[i - 1] + f[i - 2]\n    i += 1\nreturn f[n]")
+    pagina("2.4 v4 — tabulação: o mesmo vetor, sem recursão")
+    p("A v3 já calcula de baixo para cima: a recursão só desce até n=2 e, na volta, grava as posições na ordem crescente. A v4 faz as mesmas gravações, na mesma ordem, com um laço — sai apenas a pilha de chamadas.")
+    tabela(["Versão", "Ordem em que o vetor é gravado (n=10)"], [
+        ["v3 (recursiva)", "1, 0, 2, 3, 4, 5, 6, 7, 8, 9 — F(10) é devolvido sem ser gravado"],
+        ["v4 (laço)", "1, 2, 3, 4, 5, 6, 7, 8, 9, 10 — a posição 0 já nasce com 0"],
+    ], [0.24, 0.76])
+    h("Antes · v3: cálculo recursivo sobre o vetor")
+    code(codigo(v3._fib_memoria))
     h("Depois · v4")
     code(codigo(v4.fib))
-    p("Invariante: antes da iteração i, a=F(i−2) e b=F(i−1). A soma c=a+b obtém F(i), e as atribuições avançam o par. O retorno b é F(n).")
-    p("O teste inicial custa 1; as três atribuições iniciais, 3; os testes do while, n; o corpo, 5(n−1); o retorno, 1. Total f₄(n)=6n para n≥2 e 2 para n≤1. A diferença para v3 é 4n+1, positiva para n≥2. Em n=1.000, há 4.001 primitivas a menos: 10.001→6.000.")
-    p("O tempo continua Θ(n). O espaço auxiliar passa de Θ(n) posições para Θ(1) variáveis no modelo unitário. O tamanho em bits dos valores de Fibonacci continua crescendo com n.")
+    p("Correção pelo invariante: antes da iteração i, f[k]=F(k) para todo 0≤k<i. A atribuição calcula F(i) pela recorrência e preserva o invariante. Ao terminar, f[n]=F(n). Os casos n≤1 continuam tratados antes do vetor.")
+    p("Para n≥2: teste inicial 1; criação de [0]*(n+1), n+3; f[1]=1, 2; i=2, 1; testes do while, n; soma/acessos/atribuição, 7(n−1); incrementos, n−1; retorno, 2. Total f₄(n)=10n+1; para n≤1, custo 2. Tempo Θ(n), espaço Θ(n).")
+    p(f"A diferença é f₃(n)−f₄(n)=9n−6, positiva para n≥2: a recursão custava uma chamada, um teste de caso base e as consultas a cada termo. Em n=1.000, a contagem cai de {numero(v3.f(1000))} para {numero(v4.f(1000))}: {numero(v3.f(1000)-v4.f(1000))} primitivas a menos.")
 
-    pagina("2.5 v5 — dois passos por iteração")
-    p("A v5 desenrola o laço: atualiza o par duas vezes por volta e elimina o temporário c. O trabalho de somar os termos continua sequencial, com menos testes, incrementos e atribuições de controle.")
-    h("Antes · v4: um passo")
-    code("while i <= n:\n    c = a + b\n    a = b\n    b = c\n    i += 1")
+    pagina("2.5 v5 — guardar somente dois termos")
+    p("Para obter F(i), só são necessários F(i−2) e F(i−1). A v5 substitui o vetor inteiro por duas variáveis e um temporário, mantendo o cálculo sequencial da v4.")
+    h("Antes · v4: estado no vetor")
+    code("f = [0] * (n + 1)\nf[1] = 1\ni = 2\nwhile i <= n:\n    f[i] = f[i - 1] + f[i - 2]\n    i += 1\nreturn f[n]")
     h("Depois · v5")
     code(codigo(v5.fib))
-    p("Invariante: antes da volta i, a=F(2i) e b=F(2i+1). Depois de a=a+b, a=F(2i+2); depois de b=a+b, b=F(2i+3). Ao terminar m=⌊n/2⌋ voltas, a=F(2m) e b=F(2m+1). A paridade de n seleciona o termo correto, inclusive n=0 e n=1.")
-    p("A preparação custa 5; os testes, m+1; o corpo, 5m; a seleção final com return, 3. Total f₅(n)=6⌊n/2⌋+9. Tempo Θ(n), espaço auxiliar Θ(1) variáveis. Em n=1.000: 6.000→3.009, redução de 2.991 primitivas.")
-    p("A redução em relação à v4 vale para n≥3. Para n≥2, f₄−f₅=3n−9 se n é par e 3n−6 se n é ímpar. Em n=0,1,2, a remoção da saída imediata aumenta o custo; isso é declarado, em vez de tratar os casos pequenos como ganho.")
+    p("Invariante: antes da iteração i, a=F(i−2) e b=F(i−1). A soma c=a+b obtém F(i), e as atribuições avançam o par. O retorno b é F(n).")
+    p(f"O teste inicial custa 1; as três atribuições iniciais, 3; os testes do while, n; o corpo, 5(n−1); o retorno, 1. Total f₅(n)=6n para n≥2 e 2 para n≤1. A diferença para v4 é 4n+1, positiva para n≥2. Em n=1.000, há {numero(v4.f(1000)-v5.f(1000))} primitivas a menos: {numero(v4.f(1000))}→{numero(v5.f(1000))}.")
+    p("O tempo continua Θ(n). O espaço auxiliar passa de Θ(n) posições para Θ(1) variáveis no modelo unitário. O tamanho em bits dos valores de Fibonacci continua crescendo com n.")
 
     pagina("2.6 v6 — fast doubling")
     p("A segunda troca de estratégia usa F(2k)=F(k)[2F(k+1)−F(k)] e F(2k+1)=F(k)²+F(k+1)². A v6 processa os bits de n, do mais significativo ao menos significativo, duplicando o índice do par a cada passo.")
     h("Antes · v5: avanço sequencial")
-    code("while i < m:\n    a = a + b\n    b = a + b\n    i += 1")
+    code("while i <= n:\n    c = a + b\n    a = b\n    b = c\n    i += 1")
     h("Depois · v6")
     code(codigo(v6.fib))
     p("Invariante: após processar um prefixo de bits que representa k, a=F(k) e b=F(k+1). As expressões c e d produzem F(2k) e F(2k+1). Se o próximo bit é 0, o novo par é (c,d); se é 1, (d,c+d). No final k=n, logo a=F(n). A ausência de bits em n=0 preserva a=0.")
@@ -214,163 +257,176 @@ def montar(pasta):
         ["bit=bit//2 inicial", "2"], ["Testes do laço principal", "L+1"],
         ["c e d, extração do bit, ramo e redução do bit", "15L+P"], ["return a", "1"],
         ["Total exato", "f₆(n)=19L+P+8"],
-    ], [0.73,0.27])
+    ], [0.73, 0.27])
     p("Como P≤L, f₆(n)≤20L+8. Esse envelope é atingido quando todos os L bits são 1. Não se trata de duas execuções possíveis para o mesmo n: para cada entrada, a contagem é determinística. Em n=1.000, L=10 e P=6, portanto f₆=204; o envelope para dez bits é 208.")
-    p("No modelo unitário, tempo Θ(log n), espaço auxiliar Θ(1) variáveis. Em n=1.000, a evolução usa 3.009→208, redução conservadora de 2.801 primitivas; usando o custo exato 204, a redução é 2.805. Um limiar suficiente para f₆(n)<f₅(n) é n≥40, inclusive ao comparar o envelope 20L+8.")
-    tabela(["Transição", "Limiar suficiente de redução estrita", "Primitivas a menos em n=1.000"], [
-        ["v0→v1", "n≥10", cientifico(v0.f(1000)-v1.f(1000))],
-        ["v1→v2", "n≥3", numero(v1.f(1000)-v2.f(1000))],
-        ["v2→v3", "n≥2", numero(v2.f(1000)-v3.f(1000))],
-        ["v3→v4", "n≥2", "4.001"], ["v4→v5", "n≥3", "2.991"],
-        ["v5→v6", "n≥40", "2.801 (envelope)"],
-    ], [0.18,0.43,0.39])
+    p(f"No modelo unitário, tempo Θ(log n), espaço auxiliar Θ(1) variáveis. Em n=1.000, a evolução usa {numero(v5.f(1000))}→208, redução conservadora de {numero(v5.f(1000)-208)} primitivas. Um limiar suficiente para f₆(n)<f₅(n) é n≥{limiar(v5, v6)}, inclusive ao comparar o envelope 20L+8.")
+    linhas = []
+    for i in range(6):
+        a, c = VERSOES[i], VERSOES[i+1]
+        menos = custo_tabela(a, 1000) - custo_tabela(c, 1000)
+        linhas.append([f"v{i}→v{i+1}", f"n≥{limiar(a, c)}",
+                       cientifico(menos) + (" (envelope)" if c is v6 else "")])
+    tabela(["Transição", "Limiar suficiente de redução estrita", "Primitivas a menos em n=1.000"], linhas, [0.18, 0.43, 0.39])
 
     pagina("3. Etapa 3 — correção e validação automática", "h1")
     p("A validação começa conferindo a v0 com valores conhecidos. Em seguida, compara v1–v6 diretamente com a v0 em 1.000 entradas aleatórias de 0 a 25, com semente 2026, além das bordas. A referência exponencial torna inviável repetir esse procedimento em n=90.")
-    p("Acima de 25, usa-se a v3 previamente validada como referência: v1, v2, v4, v5 e v6 são verificadas em 1.000 sorteios de 26 a 90, seis bordas maiores e valores conhecidos. Isso complementa a comparação direta, sem afirmar que a v0 foi executada para todos os n grandes.")
+    p("Acima de 25, usa-se a v4 previamente validada como referência: v1, v2, v3, v5 e v6 são verificadas em 1.000 sorteios de 26 a 90, seis bordas maiores e valores conhecidos. Isso complementa a comparação direta, sem afirmar que a v0 foi executada para todos os n grandes.")
     tabela(["Grupo", "Abrangência"], [
         ["Valores conhecidos", "F(0), F(1), F(2), F(5), F(10), F(20), F(25), F(50) e F(90), conforme o limite da versão"],
         ["Bordas", "0, 1, pares/ímpares, potências de dois e entradas com todos os bits 1"],
         ["Contadores", "Igualdade entre resultado, contagem executada e f(n); envelope da v6"],
-        ["Memória", "Lista realmente percorrida, posição reutilizada na v2, isolamento entre chamadas e entradas até n=500"],
+        ["Memória", "Lista realmente percorrida (v1/v2), posição reutilizada na v2, acesso direto na v3, mesma ordem de gravação em v3 e v4, isolamento entre chamadas e entradas até n=500"],
         ["Árvores", "Resultados dos nós, poda de cache, ausência de ciclos e uma etapa por bit na v6"],
         ["Experimento e interface", "Calibração, mediana, GC, diretórios, gráficos, terminal, hub e preservação de falhas"],
-    ], [0.25,0.75])
-    h("3.1 Resultado da atualização")
+    ], [0.25, 0.75])
+    h("3.1 Resultado da validação")
     tabela(["Verificação", "Resultado"], [
         ["Equivalência, contadores e evolução", f"{numero(verificacoes)} verificações; 0 falhas"],
         ["Suíte automatizada", f"{numero(testes)} testes; todos aprovados"],
-        ["Auditoria dos CSVs", "Medianas, fórmulas, normalização e ganhos consistentes"],
+        ["Auditoria dos CSVs", "Medianas recalculadas, f(n) do código atual e contadores consistentes"],
         ["Código de saída combinado", "0"],
         ["Data da validação", datetime.fromisoformat(validacao["data_validacao"]).strftime("%d/%m/%Y às %H:%M:%S (UTC−03:00)")],
-    ], [0.5,0.5])
-    p(f"Evidências: {coleta}/testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json. O segundo arquivo registra os hashes SHA-256 das fontes e os resultados da auditoria [4].")
+    ], [0.5, 0.5])
+    p(f"Evidências: {coleta}/testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json, gerados por scripts/validar_coleta.py. O segundo arquivo registra os hashes SHA-256 do código e os resultados da auditoria [4].")
 
     pagina("3.2 Registro das árvores de execução")
     p("Cada módulo de v0 a v6 mantém a função fib(n) e acrescenta o espelho fib_registrado_three(n, no). NodeFib contém value (índice), result (resultado), left e right. O espelho devolve F(n) e preenche a estrutura fornecida; ele não participa da contagem nem da medição de tempo do experimento.")
-    code("from src.versoes import v2\nfrom src.libs.arvore_estructure import NodeFib, exibir_arvore\n\nraiz = NodeFib(5)\nresultado = v2.fib_registrado_three(5, raiz)\nexibir_arvore(raiz)")
+    code("from src.versoes import v3\nfrom src.libs.arvore_estructure import NodeFib, exibir_arvore\n\nraiz = NodeFib(5)\nresultado = v3.fib_registrado_three(5, raiz)\nexibir_arvore(raiz)")
     tabela(["Versões", "Significado dos registros"], [
         ["v0", "Árvore das chamadas recursivas; cada dependência gera outra chamada."],
-        ["v1 e v2", "Cálculos recursivos e consultas ao cache. Valores reutilizados aparecem como folhas, sem recomputar suas dependências."],
-        ["v3 e v4", "Histórico das somas: a etapa anterior fica à esquerda e o outro termo já calculado fica em uma folha à direita."],
-        ["v5", "Histórico dos dois avanços do par por volta."],
+        ["v1, v2 e v3", "Cálculos recursivos e consultas à memória. Valores reutilizados aparecem como folhas, sem recomputar suas dependências."],
+        ["v4 e v5", "Histórico das somas: a etapa anterior fica à esquerda e o outro termo já calculado fica em uma folha à direita."],
         ["v6", "Uma etapa por bit processado; os filhos representam estados F(k) e F(k+1) usados nas fórmulas de duplicação, não parcelas de uma soma simples."],
-    ], [0.22,0.78])
-    p("As estruturas das versões iterativas são históricos de estados/cálculos, e não pilhas de chamadas recursivas. O exibidor legado usa o texto “CRIAÇÃO DA PILHA”, mas esse rótulo não muda o significado do registro. Criar e guardar nós acrescenta tempo e memória: as conclusões Θ(1) de espaço para fib de v4–v6 não se aplicam automaticamente aos espelhos que guardam o histórico.")
+    ], [0.22, 0.78])
+    p("As estruturas das versões iterativas são históricos de estados/cálculos, e não pilhas de chamadas recursivas. Criar e guardar nós acrescenta tempo e memória: as conclusões Θ(1) de espaço para fib de v5–v6 não se aplicam automaticamente aos espelhos que guardam o histórico.")
     p("A saída numérica dos espelhos foi conferida contra fib, inclusive reutilizando o nó raiz entre entradas. O experimento continua chamando exclusivamente fib: nem NodeFib, nem impressão, nem o contador entram no cronômetro.")
 
     pagina("4. Etapa 4 — experimento e resultados", "h1")
     maquina = meta["maquina"]
     tabela(["Item", "Registro da coleta"], [
         ["Processador", maquina["processador"]],
-        ["RAM física acessível ao sistema", f"{numero(maquina['memoria_ram_bytes']/1024**3,2)} GiB ({numero(maquina['memoria_ram_bytes'])} bytes)"],
-        ["Sistema reportado pelo Python",maquina["sistema"]], ["Linguagem/implementação",maquina["python"]],
-        ["Arquitetura / núcleos lógicos",f"{maquina['arquitetura']} / {maquina['nucleos_logicos']}"],
-        ["Início",data+" (UTC−03:00)"], ["Cronômetro / modo",meta["relogio"]+" / rápido"],
-    ],[0.38,0.62])
+        ["RAM física acessível ao sistema", f"{numero(maquina['memoria_ram_bytes']/1024**3, 2)} GiB ({numero(maquina['memoria_ram_bytes'])} bytes)"],
+        ["Sistema reportado pelo Python", maquina["sistema"]], ["Linguagem/implementação", maquina["python"]],
+        ["Arquitetura / núcleos lógicos", f"{maquina['arquitetura']} / {maquina['nucleos_logicos']}"],
+        ["Início", data + " (UTC−03:00)"], ["Cronômetro / modo", meta["relogio"] + " / " + modo],
+    ], [0.38, 0.62])
     h("4.1 Protocolo")
     p("Para cada versão e n, a calibração dobra o número de chamadas por lote até atingir 20 ms; esse aquecimento fica fora das cinco amostras. Cada duração é dividida pelo número de chamadas. O tempo divulgado é a mediana dos cinco tempos por chamada. A auditoria recalculou todas as medianas a partir de medicoes.csv.")
-    p("O cronômetro envolve somente chamadas de fib e o laço de repetição. A geração da entrada, a impressão, o contador, f(n) e os nós de árvore ficam fora. O GC é desativado durante cada lote e restaurado inclusive em exceções. Todas as chamadas públicas de v1/v2 começam com lista vazia, sem cache entre amostras. O custo da chamada Python e do laço não é subtraído artificialmente.")
-    p("v0: n="+", ".join(map(str,meta["n_v0"]))+" (8 tamanhos). v1–v6: n="+", ".join(map(str,meta["n_iterativas"]))+f" (15 tamanhos cada). Total: {len(tempos)} medianas e {len(medicoes)} amostras.")
-    p("O modo rápido limita a v0 a n=32 e mantém as demais até 90. O modo completo permite v0 até 40, mas não foi a coleta usada neste relatório. As versões são medidas em blocos, e não intercaladas; carga do sistema, frequência do processador e escalonamento podem afetar comparações pequenas.")
+    p("O cronômetro envolve somente chamadas de fib e o laço de repetição. A geração da entrada, a impressão, o contador, f(n) e os nós de árvore ficam fora. O GC é desativado durante cada lote e restaurado inclusive em exceções. Todas as chamadas públicas de v1–v3 começam com memória vazia, sem cache entre amostras. O custo da chamada Python e do laço não é subtraído artificialmente.")
+    p("v0: n=" + ", ".join(map(str, n_v0)) + f" ({len(n_v0)} tamanhos). v1–v6: n=" + ", ".join(map(str, n_outras)) + f" ({len(n_outras)} tamanhos cada). Total: {len(tempos)} medianas e {len(medicoes)} amostras.")
+    if completo:
+        p("O modo completo leva a v0 de 10 a 40, como sugere o enunciado, e mantém as demais até 90. As versões são medidas em blocos, e não intercaladas; carga do sistema, frequência do processador e escalonamento podem afetar comparações pequenas.")
+    else:
+        p("O modo rápido limita a v0 a n=32 e mantém as demais até 90; o modo completo leva a v0 até 40. As versões são medidas em blocos, e não intercaladas; carga do sistema, frequência do processador e escalonamento podem afetar comparações pequenas.")
 
     pagina("4.2 Tempos medianos por versão")
     p("Valores em microssegundos por chamada (µs); 1 µs=10⁻⁶ s. Um traço representa entrada não medida naquela versão. Os valores abaixo vêm diretamente de tempos.csv e foram conferidos com as cinco amostras originais [3].")
-    tabela(["n"]+[f"v{i}" for i in range(7)],
-           [[n]+[numero(t(f"v{i}",n)*1e6,3) if (f"v{i}",n) in dados else "—" for i in range(7)] for n in ns],
-           [0.06,0.18,0.15,0.14,0.12,0.12,0.12,0.11])
-    h("4.3 Amostras do ganho total, em n=32")
-    amostras = {(r["versao"],int(r["repeticao"])):r for r in medicoes if int(r["n"])==32 and r["versao"] in ("v0","v6")}
+    tabela(["n"] + [f"v{i}" for i in range(7)],
+           [[n] + [numero(t(f"v{i}", n)*1e6, 3) if (f"v{i}", n) in dados else "—" for i in range(7)] for n in ns],
+           [0.06, 0.18, 0.15, 0.14, 0.12, 0.12, 0.12, 0.11])
+    h(f"4.3 Amostras do ganho total, em n={nm}")
+    amostras = {(r["versao"], int(r["repeticao"])): r for r in medicoes if int(r["n"]) == nm and r["versao"] in ("v0", "v6")}
     tabela(["Repetição", "v0 (s/chamada)", "Chamadas v0", "v6 (µs/chamada)", "Chamadas v6"],
-           [[i,numero(valor(amostras['v0',i]['tempo_s']),9),amostras['v0',i]['chamadas'],numero(valor(amostras['v6',i]['tempo_s'])*1e6,6),amostras['v6',i]['chamadas']] for i in range(1,6)])
-    p(f"Ganho v0→v6: {numero(t('v0',32),9)} s / {numero(t('v6',32)*1e6,9)} µs = {numero(ganho,2)} vezes. Na contagem: {numero(v0.f(32))}/{v6.f(32)} = {numero(v0.f(32)/v6.f(32),2)} vezes. Usa-se a razão das medianas por chamada, e não a mediana de razões.")
+           [[i, numero(valor(amostras['v0', i]['tempo_s']), 9), amostras['v0', i]['chamadas'],
+             numero(valor(amostras['v6', i]['tempo_s'])*1e6, 6), amostras['v6', i]['chamadas']] for i in range(1, 6)])
+    p(f"Ganho v0→v6: {numero(t('v0', nm), 9)} s / {numero(t('v6', nm)*1e6, 9)} µs = {numero(ganho, 2)} vezes. Na contagem: {numero(v0.f(nm))}/{v6.f(nm)} = {numero(v0.f(nm)/v6.f(nm), 2)} vezes. Usa-se a razão das medianas por chamada, e não a mediana de razões.")
 
     pagina("4.4 Gráfico de tempo")
     fig("grafico_tempo.png", "Figura 2 — Tempo × n das sete versões. Eixo vertical logarítmico; pontos são medianas de cinco amostras. As curvas terminam no último n medido, sem extrapolação.", 335)
-    p("A v0 cresce exponencialmente e termina em n=32. As v1/v2 mantêm crescimento quadrático devido às buscas lineares; v3–v5 têm contagem linear, e v6 tem contagem logarítmica no modelo unitário. Os tempos efetivos podem variar entre pontos próximos e não reproduzem obrigatoriamente a ordenação teórica em toda entrada pequena.")
-    p(f"Em n=90, v1 levou {numero(t('v1',90)*1e6,3)} µs e v2, {numero(t('v2',90)*1e6,3)} µs: {numero(t('v1',90)/t('v2',90),3)} vezes de ganho, ou {numero((1-t('v2',90)/t('v1',90))*100,2)}% de redução. A v3 levou {numero(t('v3',90)*1e6,3)} µs, ao eliminar a busca linear.")
-    add("note", f"Em n=10, v1 mediu {numero(t('v1',10)*1e6,3)} µs e v2, {numero(t('v2',10)*1e6,3)} µs: piora de {numero((t('v2',10)/t('v1',10)-1)*100,2)}%. As amostras da v2 variaram de 15,578 a 28,713 µs. A coleta não isola uma causa específica para esse desvio; ele é preservado na tabela e no gráfico.")
+    p(f"A v0 cresce exponencialmente e termina em n={nm}. As v1/v2 mantêm crescimento quadrático devido às buscas lineares; v3–v5 têm contagem linear, e v6 tem contagem logarítmica no modelo unitário. Os tempos efetivos podem variar entre pontos próximos e não reproduzem obrigatoriamente a ordenação teórica em toda entrada pequena.")
+    p(f"Em n=90, v1 levou {numero(t('v1', 90)*1e6, 3)} µs e v2, {numero(t('v2', 90)*1e6, 3)} µs: {numero(t('v1', 90)/t('v2', 90), 3)} vezes de ganho. A v3 levou {numero(t('v3', 90)*1e6, 3)} µs, ao trocar a busca pelo acesso direto, e a v4, {numero(t('v4', 90)*1e6, 3)} µs, sem a recursão.")
+    if regressoes:
+        casos = "; ".join(f"v{i}→v{i+1} em n={n} ({numero(t(f'v{i}', n)*1e6, 3)} µs contra {numero(t(f'v{i+1}', n)*1e6, 3)} µs)" for i, n in regressoes)
+        add("note", f"Pontos em que a versão seguinte mediu mais tempo que a anterior entre v1 e v5: {casos}. As diferenças são preservadas na tabela e no gráfico; a coleta não isola uma causa para cada oscilação.")
 
     pagina("4.5 Gráfico de contagem de primitivas")
-    fig("grafico_primitivas.png", "Figura 3 — f(n) × n das sete versões, com eixo vertical logarítmico. Fonte: coluna f_n de tempos.csv. São as contagens exatas do modelo; a v6 usa 19L+P+8, e não o envelope 20L+8.",335)
-    p("O gráfico permite observar as diferenças de crescimento sem que a v0 esconda as demais. A separação de v1 e v2 mostra a redução do coeficiente quadrático; a passagem para v3 remove a busca linear e muda a classe para Θ(n). A v6 apresenta degraus e pequenas variações, porque sua contagem depende de L e P.")
-    p("Esses pontos são calculados por f(n), não por uma execução nova do contador em cada entrada cronometrada. O contador é verificado separadamente em 576 casos, com v0 limitada a n≤25. Para n acima desse limite, a contagem da v0 vem da recorrência exata, sem executar a recursão instrumentada.")
+    fig("grafico_primitivas.png", "Figura 3 — f(n) × n das sete versões, com eixo vertical logarítmico. Fonte: coluna f_n de tempos.csv. São as contagens exatas do modelo; a v6 usa 19L+P+8, e não o envelope 20L+8.", 335)
+    p("O gráfico permite observar as diferenças de crescimento sem que a v0 esconda as demais. A separação de v1 e v2 mostra a redução do coeficiente quadrático; a passagem para v3 troca a busca linear pelo acesso direto e muda a classe para Θ(n). A v6 apresenta degraus e pequenas variações, porque sua contagem depende de L e P.")
+    p(f"Esses pontos são calculados por f(n), não por uma execução nova do contador em cada entrada cronometrada. O contador é verificado separadamente em {len(contadores)} casos, com v0 limitada a n≤25. Para n acima desse limite, a contagem da v0 vem da recorrência exata, sem executar a recursão instrumentada.")
 
-    pagina("4.6 Detalhe das iterativas e normalização")
-    fig("grafico_tempo_iterativas.png", "Figura 4 — Ampliação das versões v3–v6, em escala linear e microssegundos. Cores e marcadores correspondem aos demais gráficos.",245)
-    fig("grafico_razao.png", "Figura 5 — Tempo/f(n) × n, em nanossegundos por primitiva e escala linear. O denominador usa o custo exato da entrada, inclusive P na v6.",245)
+    pagina("4.6 Detalhe das versões Θ(n) e Θ(log n) e normalização")
+    fig("grafico_tempo_iterativas.png", "Figura 4 — Ampliação das versões v3–v6, em escala linear e microssegundos. Cores e marcadores correspondem aos demais gráficos.", 245)
+    fig("grafico_razao.png", "Figura 5 — Tempo/f(n) × n, em nanossegundos por primitiva e escala linear. O denominador usa o custo exato da entrada, inclusive P na v6.", 245)
     p("As curvas não precisam coincidir: uma primitiva abstrata não representa uma instrução física de duração constante. Chamadas, atribuições, acessos a listas, multiplicações e divisões têm custos diferentes em Python. A normalização ajuda a discutir tendências e desvios; esta coleta finita não prova convergência da razão.")
 
     pagina("4.7 Conferência dos contadores e arquivos")
-    selecionadas = [("v0",0),("v0",25),("v1",2),("v1",90),("v2",2),("v2",90),("v3",0),("v3",1000),("v4",1000),("v5",0),("v5",1000),("v6",0),("v6",1000)]
-    mapa_cont = {(r["versao"],int(r["n"])):r for r in contadores}
+    selecionadas = [("v0", 0), ("v0", 25), ("v1", 2), ("v1", 90), ("v2", 2), ("v2", 90), ("v3", 2), ("v3", 90),
+                    ("v4", 0), ("v4", 1000), ("v5", 1000), ("v6", 0), ("v6", 1000)]
+    mapa_cont = {(r["versao"], int(r["n"])): r for r in contadores}
     tabela(["Versão", "n", "Contado", "f(n) exata", "Iguais?"],
-           [[v,n,numero(int(mapa_cont[v,n]["contado"])),numero(int(mapa_cont[v,n]["f_n"])),"Sim"] for v,n in selecionadas])
-    p("Todos os 576 casos de contador.csv têm contagem igual à fórmula, resultado correto e contagem dentro do envelope declarado. contagem += k soma as k primitivas da linha ou ramo correspondente; a soma do contador não é incluída no próprio custo. Os 576 casos da coleta são distintos das 12.347 verificações do programa de equivalência e dos testes unitários.")
+           [[v, n, numero(int(mapa_cont[v, n]["contado"])), numero(int(mapa_cont[v, n]["f_n"])),
+             "Sim" if mapa_cont[v, n]["bate"] == "sim" else "Não"] for v, n in selecionadas])
+    p(f"Todos os {len(contadores)} casos de contador.csv têm contagem igual à fórmula, resultado correto e contagem dentro do envelope declarado. contagem += k soma as k primitivas da linha ou ramo correspondente; a soma do contador não é incluída no próprio custo. Os {len(contadores)} casos da coleta são distintos das {numero(verificacoes)} verificações do programa de equivalência e dos testes unitários.")
     tabela(["Arquivo", "Evidência"], [
-        ["tempos.csv / medicoes.csv", "98 medianas / 490 amostras com chamadas e duração por lote"],
-        ["contador.csv / theta_v0.csv", "576 verificações / limites de Θ da v0"],
+        ["tempos.csv / medicoes.csv", f"{len(tempos)} medianas / {len(medicoes)} amostras com chamadas e duração por lote"],
+        ["contador.csv / theta_v0.csv", f"{len(contadores)} verificações / limites de Θ da v0"],
         ["evolucao.csv / ganhos.csv", "f(1.000), diferenças e ganhos de tempo/contagem"],
         ["maquina.txt / metadados.json", "Ambiente, fuso, parâmetros e início/fim da execução"],
-        ["testes_relatorio_atualizado.txt", "Saída integral dos testes executados na revisão"],
-        ["validacao_relatorio_atualizado.json", "Auditoria, métricas e hashes SHA-256 das fontes"],
-    ],[0.48,0.52])
+        ["testes_relatorio_atualizado.txt", "Saída integral dos testes executados na validação"],
+        ["validacao_relatorio_atualizado.json", "Auditoria, métricas e hashes SHA-256 do código"],
+    ], [0.48, 0.52])
 
     pagina("5. Etapa 5 — discussão e conclusão", "h1")
     h("5.1 Quais mudanças renderam mais?")
-    tabela(["Transição, n=32", "Ganho de tempo", "Razão de primitivas"],
-           [[f"v{i}→v{i+1}",numero(t(f"v{i}",32)/t(f"v{i+1}",32),3),numero(VERSOES[i].f(32)/VERSOES[i+1].f(32),3)] for i in range(6)])
-    p("Na mesma entrada n=32, a maior aceleração consecutiva foi v0→v1, cerca de 5.853,04 vezes: memorizar os subproblemas elimina a explosão de recomputações. A implementação simples em lista ainda deixa custo quadrático; v2 reduz seu coeficiente e v3 elimina as buscas sequenciais.")
-    p(f"No maior n compartilhado por v1/v2, n=90, a v2 ganha {numero(t('v1',90)/t('v2',90),3)} vezes. Em n=32, o ganho v2→v3 é {numero(t('v2',32)/t('v3',32),3)} vezes. Comparações entre transições em tamanhos diferentes não são usadas para escolher a “maior melhora” na tabela acima.")
+    tabela([f"Transição, n={nm}", "Ganho de tempo", "Razão de primitivas"],
+           [[f"v{i}→v{i+1}", numero(g, 3), numero(VERSOES[i].f(nm)/VERSOES[i+1].f(nm), 3)] for i, g in ganhos_consec])
+    p(f"Na mesma entrada n={nm}, a maior aceleração consecutiva foi v{maior_i}→v{maior_i+1}, cerca de {numero(maior_g, 2)} vezes: memorizar os subproblemas elimina a explosão de recomputações. A implementação simples em lista ainda deixa custo quadrático; v2 reduz seu coeficiente, v3 troca a busca pelo acesso direto (Θ(n²)→Θ(n)) e v4 retira a recursão.")
+    p(f"No maior n compartilhado por v1/v2, n=90, a v2 ganha {numero(t('v1', 90)/t('v2', 90), 3)} vezes; no mesmo n, v2→v3 ganha {numero(t('v2', 90)/t('v3', 90), 3)} vezes e v3→v4, {numero(t('v3', 90)/t('v4', 90), 3)} vezes. Comparações entre transições em tamanhos diferentes não são usadas para escolher a “maior melhora” na tabela acima.")
     h("5.2 Classe e tempo em entradas pequenas")
-    p(f"Em n=32, v5 mediu {numero(t('v5',32)*1e6,4)} µs e v6, {numero(t('v6',32)*1e6,4)} µs: a v6 foi {numero((t('v6',32)/t('v5',32)-1)*100,3)}% mais lenta. O primeiro ponto medido em que v6 vence v5 é n=40. Isso não determina o cruzamento exato entre entradas que não foram medidas.")
+    if vence_v6 is not None:
+        p(f"A v6 só fica mais rápida que a v5 a partir de n={vence_v6} entre os pontos medidos: com poucas voltas, as multiplicações do fast doubling custam mais que as somas da v5. Na contagem, o limiar suficiente é n≥{limiar(v5, v6)}. O ponto exato de cruzamento entre entradas não medidas não é determinado.")
+    else:
+        p("Nesta coleta, a v6 não ficou mais rápida que a v5 em todos os pontos a partir de algum n medido. Com poucas voltas, as multiplicações do fast doubling custam mais que as somas da v5; a vantagem aparece na contagem para n suficientemente grande.")
     p("As classes evoluem de Θ(φⁿ) para Θ(n²), depois Θ(n) e finalmente Θ(log n). Algumas melhorias reduzem apenas constantes ou espaço. A redução de f(n) é demonstrada para n suficientemente grande; empates e regressões nos casos pequenos são explicitados nas seções de cada versão.")
     h("5.3 Limitações e conclusão")
-    p("O modelo unitário permite comparar contagens, mas não atribui o mesmo tempo físico às operações. Em Python, inteiros têm precisão arbitrária: o resultado F(n) ocupa Θ(n) bits, e somas/produtos/divisões podem envolver várias palavras internas. Portanto Θ(log n) da v6 descreve o número de primitivas, não sua complexidade de tempo em bits.")
-    p("As medições usam uma única máquina, cinco lotes por ponto e execução em blocos. Não há controle experimental que isole a causa de cada oscilação. Os resultados sustentam os ganhos registrados nessa coleta, sem garantir os mesmos fatores em outra máquina ou extrapolar a v0 além de n=32.")
-    p(f"Conclui-se que as seis refatorações preservam Fibonacci e reduzem a contagem no regime declarado. A execução final relaciona memória, eliminação de trabalho redundante, simplificação de estado e identidades algébricas. O ganho total observado v0→v6 foi {numero(ganho,2)} vezes em n=32, com evidências auditáveis e validação automática sem falhas.")
+    p("O modelo unitário permite comparar contagens, mas não atribui o mesmo tempo físico às operações. Em Python, inteiros têm precisão arbitrária: o resultado F(n) ocupa Θ(n) bits, e somas/produtos/divisões podem envolver várias palavras internas. Portanto Θ(log n) da v6 descreve o número de primitivas, não sua complexidade de tempo em bits. As versões recursivas v1–v3 dependem da profundidade de recursão do Python (cerca de 1.000 chamadas), suficiente para o experimento até n=90; f(1.000) dessas versões vem da fórmula.")
+    p(f"As medições usam uma única máquina, cinco lotes por ponto e execução em blocos. Não há controle experimental que isole a causa de cada oscilação. Os resultados sustentam os ganhos registrados nessa coleta, sem garantir os mesmos fatores em outra máquina ou extrapolar a v0 além de n={nm}.")
+    p(f"Conclui-se que as seis refatorações preservam Fibonacci e reduzem a contagem no regime declarado. A execução final relaciona memória, eliminação de trabalho redundante, acesso direto, remoção da recursão, simplificação de estado e identidades algébricas. O ganho total observado v0→v6 foi {numero(ganho, 2)} vezes em n={nm}, com evidências auditáveis e validação automática sem falhas.")
 
     pagina("Apêndice A — contagens exatas em n=1.000", "h1")
     p("Os inteiros abaixo são calculados pelas fórmulas e recorrências. Não houve execução da v0 em n=1.000 nem medição dos tempos nessa entrada. A comparação de evolução usa o envelope 208 da v6; seu custo exato é 204.")
     anteriores = None
-    for i,v in enumerate(VERSOES):
-        custo = v6.f_pior(1000) if v is v6 else v.f(1000)
+    for i, v in enumerate(VERSOES):
+        custo = custo_tabela(v, 1000)
         h(f"v{i} — f(1.000)" + (" pelo envelope" if v is v6 else ""))
-        code("\n".join(textwrap.wrap(str(custo),88)))
+        code("\n".join(textwrap.wrap(str(custo), 88)))
         if anteriores is not None:
             p("Redução em relação à versão anterior:")
-            code("\n".join(textwrap.wrap(str(anteriores-custo),88)))
+            code("\n".join(textwrap.wrap(str(anteriores-custo), 88)))
         anteriores = custo
 
     pagina("Referências e reprodução", "h1")
     p("[1] ANGELO, Leonardo. Análise e refatoração de algoritmos clássicos. Complexidade de Algoritmos, projeto prático, Ciência da Computação, 2026.2. Arquivo Projeto-Complexidade-Algoritmos-Classicos.pdf. Requisitos e contagem: p. 1–3; Fibonacci: p. 11.")
-    p("[2] PROJETO FIBONACCI. Código-fonte atual: src/versoes/v0.py a v6.py, src/libs/experimento.py e src/libs/arvore_estructure.py. Versão com memória em listas e espelhos de árvore, consultada nesta revisão. Os hashes de código constam da validação referenciada em [4].")
-    p(f"[3] PROJETO FIBONACCI. Coleta de {data} (UTC−03:00). Pasta {coleta}. Dados: tempos.csv, medicoes.csv, contador.csv, theta_v0.csv, evolucao.csv, ganhos.csv, maquina.txt e metadados.json. Cinco gráficos PNG apresentados neste relatório.")
-    p(f"[4] PROJETO FIBONACCI. Testes e auditoria desta revisão, {atualizado}. Arquivos testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json em {coleta}. Resultado: {numero(testes)} testes e {numero(verificacoes)} verificações, sem falhas. A verificação numérica complementa os argumentos de correção, não substitui as provas.")
-    p("[5] PROJETO FIBONACCI. Clientes, documentação e reprodução: src/main.py, src/clients/, src/libs/testes.py, src/libs/runner_testes.py, README.MD, LEIA-ME_TESTES.md, Dockerfile e requirements.txt.")
+    p("[2] PROJETO FIBONACCI. Código-fonte: src/versoes/v0.py a v6.py, src/libs/experimento.py e src/libs/arvore_estructure.py. Memória em lista de pares (v1/v2), vetor com acesso direto (v3) e tabulação (v4). Os hashes do código constam da validação referenciada em [4].")
+    p(f"[3] PROJETO FIBONACCI. Coleta de {data} (UTC−03:00), modo {modo}. Pasta {coleta}. Dados: tempos.csv, medicoes.csv, contador.csv, theta_v0.csv, evolucao.csv, ganhos.csv, maquina.txt e metadados.json. Cinco gráficos PNG apresentados neste relatório.")
+    p(f"[4] PROJETO FIBONACCI. Testes e auditoria, {atualizado}. Arquivos testes_relatorio_atualizado.txt e validacao_relatorio_atualizado.json em {coleta}. Resultado: {numero(testes)} testes e {numero(verificacoes)} verificações, sem falhas. A verificação numérica complementa os argumentos de correção, não substitui as provas.")
+    p("[5] PROJETO FIBONACCI. Clientes, documentação e reprodução: src/main.py, src/clients/, src/libs/testes.py, src/libs/runner_testes.py, scripts/, README.MD, COMANDOS.md, Dockerfile e requirements.txt.")
     h("Comandos no PowerShell, na raiz")
-    code(".\\venv\\Scripts\\python.exe -m src.libs.testes\n.\\venv\\Scripts\\python.exe -m src.libs.experimento\n.\\venv\\Scripts\\python.exe -m src.libs.experimento --completo\n.\\venv\\Scripts\\python.exe -m src.main --client browser")
-    p("A primeira linha executa os testes. A segunda inicia uma nova coleta rápida; a terceira, uma coleta completa que pode levar vários minutos. Execute medições sem outras tarefas pesadas concorrentes. Cada coleta cria uma nova pasta de resultados, preservando as anteriores.")
+    code(".\\venv\\Scripts\\python.exe -m src.libs.testes\n.\\venv\\Scripts\\python.exe -m src.libs.experimento --completo\n.\\venv\\Scripts\\python.exe scripts\\validar_coleta.py\n.\\venv\\Scripts\\python.exe scripts\\preparar_conteudo_relatorio.py\n.\\venv\\Scripts\\python.exe scripts\\gerar_relatorio.py")
+    p("A primeira linha executa os testes; a segunda, a coleta completa, que pode levar vários minutos; as três últimas validam a coleta mais recente e geram o PDF e o DOCX a partir dela. Execute medições sem outras tarefas pesadas concorrentes. Cada coleta cria uma nova pasta de resultados, preservando as anteriores.")
     p("PDF e DOCX são gerados a partir do mesmo conteúdo estruturado em relatorio/conteudo.json. O preparador lê o código e os CSVs da coleta indicada; o renderizador produz as duas representações. Isso mantém fórmulas, tabelas, números e figuras coerentes entre os formatos.")
 
     return {"metadata": {
         "titulo": "Análise, refatoração e avaliação experimental de Fibonacci",
         "subtitulo": "Complexidade de Algoritmos · Tema 7 · Versões v0 a v6 · 2026.2",
-        "coleta": f"{coleta} · {data} · modo rápido",
+        "integrantes": "Integrantes: " + ", ".join(INTEGRANTES[:-1]) + " e " + INTEGRANTES[-1],
+        "coleta": f"{coleta} · {data} · modo {modo}",
         "data_atualizacao": atualizado,
-        "resumo": f"Sete implementações, seis refatorações cumulativas e cinco gráficos. A memória em listas de v1/v2 tem custo quadrático; v3–v5 usam cálculo linear e v6 aplica fast doubling. Ganho observado v0→v6 em n=32: {numero(ganho,2)} vezes.",
+        "resumo": f"Sete implementações, seis refatorações cumulativas e cinco gráficos. A memória em listas de v1/v2 tem custo quadrático; v3 troca a busca pelo acesso direto, v4–v5 calculam sem recursão em tempo linear e v6 aplica fast doubling. Ganho observado v0→v6 em n={nm}: {numero(ganho, 2)} vezes.",
         "validacao": f"{numero(testes)} testes automatizados e {numero(verificacoes)} verificações sem falhas. Coleta auditada: {len(tempos)} medianas, {len(medicoes)} amostras e {len(contadores)} casos de contador. Disciplina e orientação do enunciado: Prof. Dr. Leonardo Angelo · Ciência da Computação.",
     }, "blocks": b}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--coleta", type=Path, default=RAIZ / "resultados/2026-12-01_18-08-39")
+    parser.add_argument("--coleta", type=Path, default=None)
     parser.add_argument("--saida", type=Path, default=RAIZ / "relatorio/conteudo.json")
     args = parser.parse_args()
-    conteudo = montar(args.coleta.resolve())
+    pasta = (args.coleta or coleta_padrao()).resolve()
+    conteudo = montar(pasta)
     args.saida.parent.mkdir(parents=True, exist_ok=True)
-    args.saida.write_text(json.dumps(conteudo, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    args.saida.write_text(json.dumps(conteudo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Coleta usada: {pasta}")
     print(f"Conteúdo atualizado: {args.saida}")
     print(f"Blocos: {len(conteudo['blocks'])}")
 

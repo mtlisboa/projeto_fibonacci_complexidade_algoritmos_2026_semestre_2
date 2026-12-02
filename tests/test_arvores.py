@@ -20,7 +20,7 @@ class ArvoresTest(unittest.TestCase):
                         no = pendentes.pop()
                         self.assertNotIn(id(no), visitados)
                         visitados.add(id(no))
-                        self.assertEqual(no.result, v3.fib(no.value))
+                        self.assertEqual(no.result, v4.fib(no.value))
                         pendentes.extend(filho for filho in (no.left, no.right) if filho is not None)
                     if n <= 1 and versao is not v6:
                         self.assertIsNone(raiz.left)
@@ -28,7 +28,7 @@ class ArvoresTest(unittest.TestCase):
                     self.assertEqual(versao.contagem, contador)
 
     def test_cache_nao_expande_chamadas_reutilizadas(self):
-        for versao in (v1, v2):
+        for versao in (v1, v2, v3):
             raiz = NodeFib(6)
             versao.fib_registrado_three(6, raiz)
             self.assertEqual(raiz.left.value, 5)

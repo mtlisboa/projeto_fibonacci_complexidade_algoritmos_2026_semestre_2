@@ -12,7 +12,7 @@ if str(RAIZ) not in sys.path:
 from src.libs import experimento
 from src.clients.web import comparacao, relatorio, simulacao
 from src.clients.web import testes as pagina_testes
-from src.clients.web.comparacao import GRAFICOS, listar_execucoes, rotulo_execucao
+GRAFICOS = comparacao.GRAFICOS  # reexportado para os testes
 
 AREAS = ("Simulação", "Relatório", "Testes", "Comparação v0–v6")
 

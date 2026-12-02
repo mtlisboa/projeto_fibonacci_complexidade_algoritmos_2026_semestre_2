@@ -6,31 +6,32 @@ preservam F(0)=0 e F(1)=1 no domínio dos inteiros n ≥ 0.
 
 ## Relatório em PDF
 
-O relatório final está na raiz: [Relatorio-Complexidade-Fibonacci.pdf](Relatorio-Complexidade-Fibonacci.pdf).
-Versão editável do mesmo documento: [Relatorio-Complexidade-Fibonacci.docx](Relatorio-Complexidade-Fibonacci.docx).
-O documento apresenta as cinco etapas do enunciado: análise da v0, seis
-refatorações com antes/depois, testes de correção, experimento e conclusão.
-Inclui a prova de Θ, tabelas, cinco gráficos, registro das árvores, discussão
-dos resultados e referências. PDF e DOCX apresentam o mesmo conteúdo atualizado:
-v1/v2 com memória em listas e busca linear, fórmulas quadráticas e a coleta
-rápida de **01/12/2026 às 18:08:39**, em `resultados/2026-12-01_18-08-39/`.
-São 98 medianas, 490 amostras e 576 casos de contador. A validação desta revisão
-registrou 52 testes e 12.347 verificações, sem falhas; os registros e hashes
-estão em `testes_relatorio_atualizado.txt` e `validacao_relatorio_atualizado.json`
-na pasta da coleta. O relatório anterior é preservado em `relatorio/anterior/`.
+Integrantes: Genilson Pereira, José Carlos, Matheus Lira e Matheus Henrique.
 
-O conteúdo estruturado está em `relatorio/conteudo.json`. Para regenerar os dois
-formatos, instale as dependências opcionais de documentação e execute:
+O relatório fica na raiz: [Relatorio-Complexidade-Fibonacci.pdf](Relatorio-Complexidade-Fibonacci.pdf),
+com a versão editável [Relatorio-Complexidade-Fibonacci.docx](Relatorio-Complexidade-Fibonacci.docx).
+Ele apresenta as cinco etapas do enunciado: análise da v0, seis refatorações com
+antes/depois, testes de correção, experimento e conclusão, com a prova de Θ,
+tabelas, cinco gráficos, registro das árvores e referências.
+
+PDF e DOCX são gerados a partir de uma coleta, sempre com o código atual. Os
+números, o modo (rápido ou completo) e o maior n comparado vêm da própria coleta.
+Para gerar de novo (os comandos completos estão em [COMANDOS.md](COMANDOS.md)):
 
 ```powershell
-.\venv\Scripts\python.exe -m pip install reportlab python-docx
-.\venv\Scripts\python.exe scripts/preparar_conteudo_relatorio.py --coleta resultados/2026-12-01_18-08-39
-.\venv\Scripts\python.exe scripts/gerar_relatorio.py
+.\venv\Scripts\python.exe -m pip install -r requirements-relatorio.txt
+.\venv\Scripts\python.exe -m src.libs.experimento --completo
+.\venv\Scripts\python.exe scripts\validar_coleta.py
+.\venv\Scripts\python.exe scripts\preparar_conteudo_relatorio.py
+.\venv\Scripts\python.exe scripts\gerar_relatorio.py
+.\venv\Scripts\python.exe scripts\validar_relatorio.py
 ```
 
-O preparador usa a auditoria da coleta indicada; o renderizador usa o mesmo JSON
-para o PDF e o DOCX. A revisão visual e a integridade dos documentos gerados
-foram registradas em `relatorio/validacao_documentos.json`.
+`validar_coleta.py` roda os testes e audita a coleta mais recente (medianas,
+f(n) do código atual e contadores), gravando `testes_relatorio_atualizado.txt` e
+`validacao_relatorio_atualizado.json` na pasta dela. O preparador só aceita uma
+coleta validada; o renderizador usa o mesmo `relatorio/conteudo.json` para o PDF
+e o DOCX, e `validar_relatorio.py` confere se todo o conteúdo apareceu nos dois.
 
 ## Como executar
 
@@ -84,7 +85,7 @@ O hub web tem quatro áreas na barra de navegação lateral:
   se deseja contar primitivas. Veja F(n), o tempo e a conferência com f(n).
   A aba **Coleta experimental** executa o protocolo completo ou rápido e salva
   os resultados em pastas com data e hora. Os limites da simulação são 32 para
-  v0, 500 para v1/v2 e 1.000 para v3–v6. O limite das versões memoizadas evita
+  v0, 500 para v1–v3 e 1.000 para v4–v6. O limite das versões memoizadas evita
   ultrapassar a profundidade de recursão do Python.
 - **Relatório:** leia e baixe o PDF já registrado na raiz,
   `Relatorio-Complexidade-Fibonacci.pdf`.
@@ -200,7 +201,7 @@ Linux precisa estar disponível para o Docker conseguir iniciar a construção.
 - **Tamanhos:** no modo completo, v0 usa 10, 15, 20, 25, 30, 35, 38 e 40.
   No modo curto, usa 10, 14, 18, 22, 25, 28, 30 e 32. Em ambos, v1–v6 usam
   a união desses pontos com os múltiplos de 10 até 90. Somente a v0 mantém
-  recursão exponencial; v1/v2 são memoizadas e v3–v6 são iterativas.
+  recursão exponencial; v1–v3 são memoizadas (recursivas) e v4–v6 são iterativas.
 - **Cinco repetições:** uma calibração aumenta as chamadas por lote até atingir
   um alvo de 20 ms. Ela aquece o interpretador e fica fora das cinco amostras.
   Cada duração de lote é dividida pelo número de chamadas; a mediana desses
@@ -213,9 +214,9 @@ Linux precisa estar disponível para o Docker conseguir iniciar a construção.
   O GC fica desativado durante cada lote e seu estado é restaurado, inclusive
   em caso de exceção.
 - **Contador:** antes de medir, confere saída e igualdade com a f(n) exata em
-  576 casos: n=0..25 em v0, 0..90 em v1/v2 e 0..90 mais 1.000 em v3–v6.
+  575 casos: n=0..25 em v0, 0..90 em v1–v3 e 0..90 mais 1.000 em v4–v6.
   Uma divergência interrompe a execução. A v0 tem limite menor por seu custo
-  exponencial; a f(1.000) de v1/v2 é calculada pela fórmula, sem recursão profunda.
+  exponencial; a f(1.000) de v1–v3 é calculada pela fórmula, sem recursão profunda.
 - **Normalização:** tempo/f(n) usa o custo exato da entrada, inclusive os bits
   da v6. `f_pior_n` registra separadamente o limite por quantidade de bits.
 - **Ganho total:** compara as medianas de v0 e v6 no maior n compartilhado:
@@ -238,7 +239,7 @@ Linux precisa estar disponível para o Docker conseguir iniciar a construção.
 | `grafico_tempo.png` | Todas as versões no mesmo plano: tempo × n |
 | `grafico_primitivas.png` | Todas as versões: contagem exata de primitivas f(n) × n |
 | `grafico_razao.png` | Todas as versões: tempo/f(n) × n |
-| `grafico_tempo_iterativas.png` | Ampliação de v3–v6 para comparar os tempos próximos |
+| `grafico_tempo_iterativas.png` | Ampliação de v3–v6 (Θ(n) ou melhor) para comparar os tempos próximos |
 | `grafico_theta_v0.png` | As três curvas da análise de Θ da v0 |
 
 Os CSVs usam UTF-8 com BOM, separador `;` e vírgula decimal, para abrir no Excel
@@ -273,9 +274,9 @@ a somar 1 por primitiva, sem contar a própria instrumentação.
 | v0 | Código clássico do anexo | T(0)=T(1)=2; T(n)=T(n−1)+T(n−2)+7 | Θ(φⁿ) |
 | v1 | Memoiza em lista de pares, com buscas separadas para consultar e recuperar | 2 se n≤1; 45 se n=2; 4n²+27n−33 se n≥3 | Θ(n²) |
 | v2 | Reutiliza a posição encontrada na lista, eliminando a segunda busca | 2 se n≤1; 47 se n=2; 2n²+26n−17 se n≥3 | Θ(n²) |
-| v3 | Iteração com vetor | 2 se n≤1; 10n+1 se n≥2 | Θ(n) |
-| v4 | Guarda só os dois valores anteriores | 2 se n≤1; 6n se n≥2 | Θ(n) |
-| v5 | Calcula dois termos por iteração | 6⌊n/2⌋+9 | Θ(n) |
+| v3 | Acesso direto: vetor indexado por n, sem busca (ainda recursiva) | 2 se n≤1; 19n−5 se n≥2 | Θ(n) |
+| v4 | Tabulação: o mesmo vetor preenchido por um laço, sem recursão | 2 se n≤1; 10n+1 se n≥2 | Θ(n) |
+| v5 | Guarda só os dois valores anteriores | 2 se n≤1; 6n se n≥2 | Θ(n) |
 | v6 | Fast doubling | 19L+P+8; limite de pior caso 20L+8 | Θ(log n) |
 
 φ=(1+√5)/2.
@@ -284,18 +285,25 @@ O limite 20L+8 é atingido quando todos os bits são 1. A extração de cada bit
 usa `(n // bit) % 2 == 1`: divisão, resto e comparação, custo 3.
 `bit_length` e `bin` aparecem só na fórmula, fora do algoritmo cronometrado.
 
-Na v3, `[0] * (n+1)` custa n+1 escritas, mais 1 para calcular n+1 e 1 para a
-atribuição. A replicação da lista é modelada por essas escritas (custo de
-biblioteca explicitado conforme o PDF).
+Na v3, `[-1] * (n+1)`, e na v4, `[0] * (n+1)`, custam n+1 escritas, mais 1 para
+calcular n+1 e 1 para a atribuição. A replicação da lista é modelada por essas
+escritas (custo de biblioteca explicitado conforme o PDF).
 
 Há quatro melhorias da programação dinâmica (v2, v3, v4 e v5) e duas trocas de
-estratégia: v1 introduz memoização, e v6 usa fast doubling. A v1 usa uma lista
-de pares `(índice, resultado)` com busca sequencial. Ao encontrar um termo,
-faz outra busca para recuperá-lo; a v2 guarda a posição da primeira busca e a reutiliza.
-A v3, preservada, calcula a mesma recorrência de baixo para cima com um vetor,
-eliminando a recursão e as buscas lineares. A v4 precisa só do par anterior; a v5 avança
-esse par duas vezes por iteração. A v6 usa
-F(2k)=F(k)(2F(k+1)−F(k)) e F(2k+1)=F(k)²+F(k+1)².
+estratégia: v1 introduz memoização, e v6 usa fast doubling. Cada melhoria muda
+uma coisa só:
+
+- **v2:** a v1 busca duas vezes o mesmo termo; a v2 guarda a posição da primeira busca.
+- **v3:** as chaves da memória são sempre 0, 1, ..., n, então a posição de F(k) é o
+  próprio k. A busca sequencial é desnecessária e vira acesso direto `memoria[k]`.
+  A recursão e a ordem de cálculo continuam as da v2.
+- **v4:** a v3 grava as posições 1, 0, 2, 3, ..., n−1 na volta da recursão; a v4
+  grava 1, 2, ..., n na mesma ordem crescente, com um laço. Mesmos subproblemas,
+  mesma recorrência e mesma memória: sai só a pilha de chamadas. O teste
+  `test_v4_preenche_o_vetor_na_mesma_ordem_da_v3` confere isso.
+- **v5:** para F(i) só são necessários F(i−1) e F(i−2); o vetor vira duas variáveis.
+
+A v6 usa F(2k)=F(k)(2F(k+1)−F(k)) e F(2k+1)=F(k)²+F(k+1)².
 
 Em v1/v2, cada chamada pública cria uma lista vazia, sem reaproveitar cache
 entre medições. A busca linear é executada por `_buscar_indice`, com um laço
@@ -314,9 +322,9 @@ Incluindo as 4 primitivas de preparação da chamada pública para n≥2, temos
 v1: f(2)=45, f(3)=84 e f(n)−f(n−1)=8n+23 para n≥4;
 v2: f(2)=47, f(3)=79 e f(n)−f(n−1)=4n+24 para n≥4.
 Essas diferenças fecham nas fórmulas quadráticas da tabela.
-Em n=1.000, os custos são 4.026.967, 2.025.983 e 10.001 para v1, v2 e v3.
+Em n=1.000, os custos são 4.026.967, 2.025.983, 18.995 e 10.001 para v1, v2, v3 e v4.
 A passagem v1→v2 economiza 2n²+n−16 primitivas; v2→v3 economiza
-2n²+16n−18 para n≥3. Em n=2, v2 custa duas primitivas a mais que v1.
+2n²+7n−12; v3→v4 economiza 9n−6 (para n≥3). Em n=2, v2 custa duas primitivas a mais que v1.
 
 `evolucao.csv` calcula as recorrências até 1.000 sem executar a recursão
 exponencial. `f_1000` usa o limite de pior caso da v6 (208), e o custo exato
@@ -339,7 +347,7 @@ A tabela e o gráfico ilustram a prova; a garantia para todos os n é a induçã
 
 A validação de equivalência compara cada versão com a v0 em 1.000 entradas aleatórias
 em 0..25 (semente 2026), além das bordas. O intervalo mantém viável a referência
-exponencial. Acima dele, v3 é a referência previamente validada: v1, v2 e v4–v6
+exponencial. Acima dele, v4 é a referência previamente validada: v1–v3, v5 e v6
 são conferidas até 90, com outros 1.000 sorteios e valores conhecidos.
 Os testes atuais ficam em `tests/` e são executados pelo comando `unittest`
 documentado acima. Cada coleta também valida novamente os 576 casos do contador.

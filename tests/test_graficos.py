@@ -59,7 +59,7 @@ class GraficosTest(unittest.TestCase):
         self.assertEqual(iterativas["escala"], "linear")
         self.assertIn("(µs)", iterativas["rotulo_y"])
         self.assertEqual(len(tempo["series"]), 7)
-        self.assertEqual(len(iterativas["series"]), 4)
+        self.assertEqual(len(iterativas["series"]), len(exp.AMPLIADAS))
         for i, v in enumerate(exp.VERSOES):
             label = next(l for l in tempo["series"] if l.startswith(exp.nome(v) + " ·"))
             serie = tempo["series"][label]
@@ -70,7 +70,7 @@ class GraficosTest(unittest.TestCase):
             for n, t, r in zip(serie["x"], serie["y"], razao["series"][label]["y"]):
                 self.assertEqual(t, (i + 1) * n * 1e-8)
                 self.assertAlmostEqual(r, t / v.f(int(n)) * 1e9)
-            if v in exp.ITERATIVAS:
+            if v in exp.AMPLIADAS:
                 self.assertEqual(iterativas["series"][label]["cor"], serie["cor"])
                 for t, ampliado in zip(serie["y"], iterativas["series"][label]["y"]):
                     self.assertEqual(ampliado, t * 1e6)

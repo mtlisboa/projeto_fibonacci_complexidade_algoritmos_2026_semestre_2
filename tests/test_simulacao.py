@@ -32,7 +32,7 @@ class SimulacaoTest(unittest.TestCase):
         with patch.object(experimento.v6, 'contar') as contar:
             r = simulacao.simular('v6', 1000, contar=False)
         self.assertIsNone(r['contado'])
-        self.assertEqual(r['resultado'], experimento.v3.fib(1000))
+        self.assertEqual(r['resultado'], experimento.v4.fib(1000))
         contar.assert_not_called()
 
     def test_erro_do_algoritmo_libera_bloqueio(self):

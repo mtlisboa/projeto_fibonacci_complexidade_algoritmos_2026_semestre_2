@@ -1,14 +1,18 @@
+"""Guarda só os dois últimos valores do vetor da v4.
+
+f(n)=2 se n<=1; 6n se n>=2.
+"""
 def fib(n: int) -> int:
+    if n <= 1:
+        return n
     a = 0
     b = 1
-    m = n // 2
-    i = 0
-    while i < m:
-        a = a + b
-        b = a + b
+    i = 2
+    while i <= n:
+        c = a + b
+        a = b
+        b = c
         i += 1
-    if n % 2 == 0:
-        return a
     return b
 
 
@@ -17,27 +21,28 @@ contagem: int = 0
 
 def _fib_contado(n: int) -> int:
     global contagem
+    if n <= 1:
+        contagem += 2
+        return n
+    contagem += 1
     a = 0
     contagem += 1
     b = 1
     contagem += 1
-    m = n // 2
-    contagem += 2
-    i = 0
+    i = 2
     contagem += 1
-    while i < m:
+    while i <= n:
         contagem += 1
-        a = a + b
+        c = a + b
         contagem += 2
-        b = a + b
-        contagem += 2
+        a = b
+        contagem += 1
+        b = c
+        contagem += 1
         i += 1
         contagem += 1
     contagem += 1
-    if n % 2 == 0:
-        contagem += 3
-        return a
-    contagem += 3
+    contagem += 1
     return b
 
 
@@ -49,34 +54,31 @@ def contar(n: int) -> tuple[int, int]:
 
 
 def f(n: int) -> int:
-    return 6 * (n // 2) + 9
+    return 2 if n <= 1 else 6 * n
 
 
 from src.libs.arvore_estructure import NodeFib
 
 
 def fib_registrado_three(n: int, no: NodeFib) -> int:
-    """Espelho de fib: registra as duas somas por volta, sem recalcular termos."""
+    """Espelho iterativo; esquerda registra a etapa anterior, direita o outro termo.
+
+    Leituras de valores ja calculados sao folhas, sem nova recursao.
+    """
     no.value = n
     no.left = no.right = None
+    if n <= 1:
+        no.result = n
+        return n
     a = 0
     b = 1
-    etapa_a = NodeFib(0, result=a)
-    etapa_b = NodeFib(1, result=b)
-    m = n // 2
-    i = 0
-    while i < m:
-        anterior_a = a
-        a = a + b
-        etapa_a = NodeFib(2 * i + 2, result=a, left=etapa_b,
-                          right=NodeFib(2 * i, result=anterior_a))
-        anterior_b = b
-        b = a + b
-        etapa_b = NodeFib(2 * i + 3, result=b, left=etapa_a,
-                          right=NodeFib(2 * i + 1, result=anterior_b))
+    etapa = NodeFib(1, result=b)
+    i = 2
+    while i <= n:
+        c = a + b
+        etapa = NodeFib(i, result=c, left=etapa, right=NodeFib(i - 2, result=a))
+        a = b
+        b = c
         i += 1
-    if n % 2 == 0:
-        no.left, no.right, no.result = etapa_a.left, etapa_a.right, a
-        return a
-    no.left, no.right, no.result = etapa_b.left, etapa_b.right, b
+    no.left, no.right, no.result = etapa.left, etapa.right, b
     return b

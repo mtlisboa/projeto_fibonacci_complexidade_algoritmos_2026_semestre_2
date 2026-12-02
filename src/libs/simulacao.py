@@ -5,7 +5,7 @@ import time
 from src.libs import experimento
 
 VERSOES = {experimento.nome(v): v for v in experimento.VERSOES}
-LIMITES = {"v0": 32, "v1": 500, "v2": 500, "v3": 1000, "v4": 1000, "v5": 1000, "v6": 1000}
+LIMITES = {"v0": 32, "v1": 500, "v2": 500, "v3": 500, "v4": 1000, "v5": 1000, "v6": 1000}
 
 
 def simular(versao, n, repeticoes=1, contar=True):
@@ -26,7 +26,7 @@ def simular(versao, n, repeticoes=1, contar=True):
             inicio = time.perf_counter()
             resultado = algoritmo.fib(n)
             tempos.append(time.perf_counter() - inicio)
-        if resultado != experimento.v3.fib(n):
+        if resultado != experimento.v4.fib(n):
             raise RuntimeError("A saída da versão difere da referência de Fibonacci.")
         fn = algoritmo.f(n)
         contado = None

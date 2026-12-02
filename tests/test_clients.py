@@ -116,7 +116,7 @@ class BrowserTest(unittest.TestCase):
 
     def test_simulacao_com_parametros_e_resultado_persistente(self):
         app = self.criar_app()
-        next(s for s in app.selectbox if s.label == "Versão").set_value("v4").run()
+        next(s for s in app.selectbox if s.label == "Versão").set_value("v5").run()
         next(n for n in app.number_input if n.label == "n").set_value(15).run()
         next(n for n in app.number_input if n.label == "Repetições").set_value(3).run()
         clicar(app, "Executar função")

@@ -21,9 +21,10 @@ from src.versoes import v0, v1, v2, v3, v4, v5, v6
 
 REPETICOES = 5
 TEMPO_MINIMO = 0.02  # alvo de 20 ms por lote na calibração
-RECURSIVAS = [v0, v1, v2]
-MEMOIZADAS = [v1, v2]
-ITERATIVAS = [v3, v4, v5, v6]
+RECURSIVAS = [v0, v1, v2, v3]
+MEMOIZADAS = [v1, v2, v3]
+ITERATIVAS = [v4, v5, v6]
+AMPLIADAS = [v3, v4, v5, v6]  # Θ(n) ou melhor: ampliação em escala linear
 VERSOES = RECURSIVAS + ITERATIVAS
 NS_RECURSIVAS = [10, 14, 18, 22, 25, 28, 30, 32]
 NS_RECURSIVAS_COMPLETO = [10, 15, 20, 25, 30, 35, 38, 40]
@@ -36,13 +37,14 @@ C1, C2, N0 = 3, 9, 2
 BLOQUEIO_EXPERIMENTO = Lock()
 
 # v1 introduz programação dinâmica; v2-v5 a refinam; v6 usa fast doubling.
+# v3 troca a busca sequencial pelo acesso direto; v4 tira a recursão (tabulação).
 EVOLUCAO = [
     ("recursão clássica", "T(0)=T(1)=2; T(n)=T(n-1)+T(n-2)+7", "Θ(φⁿ)", False),
     ("memoizar em lista com buscas separadas", "2 se n<=1; 45 se n=2; 4n²+27n-33 se n>=3", "Θ(n²)", True),
     ("reutilizar a posição encontrada na lista", "2 se n<=1; 47 se n=2; 2n²+26n-17 se n>=3", "Θ(n²)", False),
-    ("substituir recursão por vetor iterativo", "2 se n<=1; 10n+1 caso contrário", "Θ(n)", False),
+    ("acesso direto: vetor indexado por n", "2 se n<=1; 19n-5 caso contrário", "Θ(n)", False),
+    ("tabulação: mesmo vetor, sem recursão", "2 se n<=1; 10n+1 caso contrário", "Θ(n)", False),
     ("guardar só dois valores", "2 se n<=1; 6n caso contrário", "Θ(n)", False),
-    ("dois passos por iteração", "6*floor(n/2)+9", "Θ(n)", False),
     ("fast doubling", "19L+P+8; limite de pior caso: 20L+8", "Θ(log n)", True),
 ]
 
@@ -124,7 +126,7 @@ def conferir_contador():
             fn, pior = versao.f(n), f_pior(versao, n)
             linhas.append({"versao": nome(versao), "n": n, "contado": contado,
                            "f_n": fn, "f_pior_n": pior, "bate": contado == fn,
-                           "saida_correta": resultado == v3.fib(n),
+                           "saida_correta": resultado == v4.fib(n),
                            "dentro_limite_pior": contado <= pior})
     return linhas
 
@@ -313,8 +315,8 @@ def gerar_graficos(tempos, theta, pasta=PASTA):
              "Número de primitivas · f(n) (escala log)", VERSOES, lambda l: l["f_n"], True),
             ("grafico_razao.png", "Tempo ÷ f(n) × n", "Tempo mediano por primitiva (ns)",
              VERSOES, lambda l: l["tempo_s"] / l["f_n"] * 1e9, False),
-            ("grafico_tempo_iterativas.png", "Tempo × n · detalhe das versões iterativas",
-             "Tempo mediano por chamada (µs)", ITERATIVAS, lambda l: l["tempo_s"] * 1e6, False)):
+            ("grafico_tempo_iterativas.png", "Tempo × n · detalhe de v3 a v6",
+             "Tempo mediano por chamada (µs)", AMPLIADAS, lambda l: l["tempo_s"] * 1e6, False)):
         fig, ax = plt.subplots(figsize=(12, 6), layout="constrained")
         try:
             for versao in versoes:

@@ -39,8 +39,9 @@ def validar(pasta, origem):
             esperados.extend(c for linha in bloco["rows"] for c in linha)
         if bloco.get("caption"):
             esperados.append(bloco["caption"])
-    for chave in ("titulo", "subtitulo", "coleta", "data_atualizacao", "resumo", "validacao"):
-        esperados.append(conteudo["metadata"][chave])
+    for chave in ("titulo", "subtitulo", "integrantes", "coleta", "data_atualizacao", "resumo", "validacao"):
+        if chave in conteudo["metadata"]:
+            esperados.append(conteudo["metadata"][chave])
     falhas = []
     for esperado in esperados:
         for tipo, texto in (("PDF", texto_pdf), ("DOCX", texto_docx)):
@@ -59,14 +60,14 @@ def validar(pasta, origem):
     resultado = {"paginas_pdf": len(leitor.pages), "tabelas_editaveis_docx": tabelas,
                  "imagens_docx": imagens, "trechos_verificados": len(esperados), "problemas": falhas,
                  "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (pdf, docx, origem)}}
-    (pasta / "validacao_documentos.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    (RAIZ / "relatorio/validacao_documentos.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(resultado, ensure_ascii=False, indent=2))
     return not falhas
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pasta", type=Path, default=RAIZ / "relatorio/gerado")
+    parser.add_argument("--pasta", type=Path, default=RAIZ)
     parser.add_argument("--conteudo", type=Path, default=RAIZ / "relatorio/conteudo.json")
     args = parser.parse_args()
     return 0 if validar(args.pasta, args.conteudo) else 1

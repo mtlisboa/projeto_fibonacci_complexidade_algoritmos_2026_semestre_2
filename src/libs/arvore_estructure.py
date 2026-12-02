@@ -144,7 +144,7 @@ def exibir_arvore(raiz):
     espaco = " " * margem
 
     print()
-    print("CRIAÇÃO DA PILHA".center(largura_terminal))
+    print("REGISTRO DA EXECUÇÃO".center(largura_terminal))
     print()
 
     for linha in superior:
@@ -156,7 +156,7 @@ def exibir_arvore(raiz):
         print(espaco + "".join(linha).rstrip())
 
     print()
-    print("RETORNOS DA PILHA".center(largura_terminal))
+    print("RESULTADOS DE CADA NÓ".center(largura_terminal))
 
     if largura > largura_terminal:
         print(
