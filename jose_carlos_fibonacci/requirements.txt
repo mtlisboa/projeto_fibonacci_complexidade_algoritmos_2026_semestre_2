@@ -1,0 +1,7 @@
+# Dependências do projeto (Python >= 3.10)
+matplotlib==3.11.2   # gráficos dos experimentos
+pytest==9.2.0        # testes automatizados
+Markdown==3.11.4     # exportação do relatório (Markdown -> HTML)
+weasyprint==70.0    # exportação do relatório (HTML -> PDF)
+python-docx==1.2.0    # ajustes de estilo do DOCX
+pypandoc_binary==1.17  # exportação do relatório (Markdown -> DOCX)
