@@ -13,6 +13,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 COPY tests/ ./tests/
 COPY Relatorio-Complexidade-Fibonacci.pdf ./
+COPY relatorio/conteudo.json ./relatorio/
 COPY .streamlit/ ./.streamlit/
 RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /app/resultados \

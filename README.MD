@@ -323,8 +323,9 @@ v1: f(2)=45, f(3)=84 e f(n)−f(n−1)=8n+23 para n≥4;
 v2: f(2)=47, f(3)=79 e f(n)−f(n−1)=4n+24 para n≥4.
 Essas diferenças fecham nas fórmulas quadráticas da tabela.
 Em n=1.000, os custos são 4.026.967, 2.025.983, 18.995 e 10.001 para v1, v2, v3 e v4.
-A passagem v1→v2 economiza 2n²+n−16 primitivas; v2→v3 economiza
-2n²+7n−12; v3→v4 economiza 9n−6 (para n≥3). Em n=2, v2 custa duas primitivas a mais que v1.
+A passagem v1→v2 economiza 2n²+n−16 primitivas e v2→v3 economiza 2n²+7n−12
+(para n≥3); v3→v4 economiza 9n−6 e v4→v5, 4n+1 (para n≥2). Em n=2, v2 custa
+duas primitivas a mais que v1.
 
 `evolucao.csv` calcula as recorrências até 1.000 sem executar a recursão
 exponencial. `f_1000` usa o limite de pior caso da v6 (208), e o custo exato
@@ -357,7 +358,3 @@ e comparar tempo com primitivas. Custo abstrato unitário não implica duração
 idêntica: chamadas Python, alocação do vetor, multiplicações e inteiros de
 precisão arbitrária têm custos diferentes. Θ(log n) da v6 refere-se ao modelo
 de primitivas do projeto, não à complexidade em bits.
-
-O relatório em PDF está disponível na raiz; a apresentação de até 10 minutos
-é um entregável separado. Os estudos auxiliares em `src/versoes/tree.py`
-não são executados por este experimento.

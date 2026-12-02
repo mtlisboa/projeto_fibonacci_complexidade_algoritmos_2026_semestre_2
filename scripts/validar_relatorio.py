@@ -23,7 +23,11 @@ def validar(pasta, origem):
     nome = "Relatorio-Complexidade-Fibonacci"
     pdf, docx = pasta / (nome + ".pdf"), pasta / (nome + ".docx")
     leitor = PdfReader(pdf)
-    texto_pdf = compacto("\n".join(p.extract_text() for p in leitor.pages))
+    # cabeçalho e rodapé de cada página saem antes de juntar, para um parágrafo
+    # que atravessa a quebra de página continuar contínuo no texto extraído
+    margens = re.compile(r"Fibonacci · análise e refatoração de algoritmos clássicos\s*"
+                         r"|Complexidade de Algoritmos · 2026\.2\s*\d+\s*")
+    texto_pdf = compacto("\n".join(margens.sub("", p.extract_text(), count=2) for p in leitor.pages))
     with zipfile.ZipFile(docx) as pacote:
         assert pacote.testzip() is None, "DOCX corrompido"
         corpo = ET.fromstring(pacote.read("word/document.xml"))
