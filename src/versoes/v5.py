@@ -1,7 +1,3 @@
-"""Guarda só os dois últimos valores do vetor da v4.
-
-f(n)=2 se n<=1; 6n se n>=2.
-"""
 def fib(n: int) -> int:
     if n <= 1:
         return n

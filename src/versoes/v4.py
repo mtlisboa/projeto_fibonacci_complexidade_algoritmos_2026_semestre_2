@@ -1,10 +1,3 @@
-"""Tabulação: preenche o mesmo vetor da v3 com um laço, sem recursão.
-
-A v3 grava as posições 1, 0, 2, 3, ..., n-1 na volta da recursão; a v4 grava
-1, 2, ..., n na mesma ordem crescente. Mesmos subproblemas, mesma recorrência
-e mesma memória; sai apenas a pilha de chamadas.
-f(n)=2 se n<=1; 10n+1 se n>=2.
-"""
 def fib(n: int) -> int:
     if n <= 1:
         return n

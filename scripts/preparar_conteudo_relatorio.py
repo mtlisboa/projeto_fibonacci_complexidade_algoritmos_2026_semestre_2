@@ -205,6 +205,7 @@ def montar(pasta):
     h("Depois · v2")
     code("indice = _buscar_indice(n - 1, memoria)\nif indice >= 0:\n    anterior = memoria[indice][1]\nelse:\n    anterior = _fib_memoria(n - 1, memoria)\n    memoria.append((n - 1, anterior))")
     p("Correção: a posição identifica o mesmo par retornado pela segunda busca da v1, e a memória não é modificada entre a consulta e a leitura. Os ramos de cálculo e armazenamento permanecem iguais. Para n≥2, ambas fazem n+1 chamadas ao auxiliar; a v1 executa 3n−4 buscas e a v2, 2n−2. A economia é de n−2 buscas, e não de chamadas recursivas.")
+    p("Classificação: melhoria do próprio algoritmo. A v2 não muda a estratégia, a estrutura da memória nem a forma de procurar: continua a mesma busca sequencial na mesma lista. Ela apenas deixa de repetir uma busca cujo resultado já era conhecido, o mesmo tipo de ajuste que remover um teste desnecessário.")
     p("Na v2, cada termo ausente custa 11+B mais a recursão; cada termo encontrado, 6+B. A mesma análise das posições fornece f₂(0)=f₂(1)=2; f₂(2)=47; f₂(3)=79; f₂(n)−f₂(n−1)=4n+24 para n≥4. Logo f₂(n)=2n²+26n−17 para n≥3. Tempo Θ(n²), espaço auxiliar Θ(n).")
     p("A diferença é f₁(n)−f₂(n)=2n²+n−16, positiva para n≥3. Em n=2 não há busca redundante para eliminar, e as atribuições de indice acrescentam duas primitivas: 47 contra 45. Assim, a melhoria não é estrita em toda entrada pequena.")
     tabela(["Em n=1.000", "Primitivas"], [["v1", numero(v1.f(1000))], ["v2", numero(v2.f(1000))], ["Redução", numero(v1.f(1000)-v2.f(1000))]])
@@ -216,6 +217,7 @@ def montar(pasta):
     h("Depois · v3")
     code(codigo(v3.fib) + "\n\n" + codigo(v3._fib_memoria))
     p("Correção: memoria[k] só deixa de ser −1 quando recebe F(k), calculado pela mesma recorrência; como F(k)≥0, o marcador −1 nunca se confunde com um valor válido. Ler memoria[k] devolve exatamente o valor que a v2 encontraria no par (k, F(k)).")
+    p("Classificação: melhoria do próprio algoritmo, e não troca de estratégia. O enunciado cita a busca binária como troca de estratégia porque ela é um novo método para localizar uma chave. A v3 não troca um método de busca por outro: ela elimina a busca, porque a chave procurada já é a posição onde o valor está guardado. A memoização recursiva, os subproblemas, a recorrência e a ordem de cálculo continuam os da v2; muda só o modo de guardar e ler o valor, o que torna o teste de busca desnecessário.")
     p("Contagem: a preparação custa n+6 (teste inicial; criação de [−1]*(n+1), n+3, como na criação do vetor da v4; chamada e return, 2). No auxiliar, o caso base custa 2. Cada chamada com n≥3 custa 18 mais a recursão: teste inicial 1; consulta de n−1 (subtração, acesso, comparação) 3; termo ausente, chamada/atribuição 3 e gravação 3; consulta de n−2, 3; termo presente, leitura 3; soma e return 2. Em n=2 os dois termos faltam: T(2)=25. Logo o auxiliar custa 18n−11, e f₃(n)=19n−5 para n≥2 (2 para n≤1). Tempo Θ(n), espaço Θ(n).")
     p(f"A diferença é f₂(n)−f₃(n)=2n²+7n−12 para n≥3 (em n=2, 47 contra 33). A classe cai de Θ(n²) para Θ(n): é esta mudança que elimina a busca sequencial. Em n=1.000, a contagem cai de {numero(v2.f(1000))} para {numero(v3.f(1000))}: {numero(v2.f(1000)-v3.f(1000))} primitivas a menos.")
 
@@ -240,6 +242,7 @@ def montar(pasta):
     h("Depois · v5")
     code(codigo(v5.fib))
     p("Invariante: antes da iteração i, a=F(i−2) e b=F(i−1). A soma c=a+b obtém F(i), e as atribuições avançam o par. O retorno b é F(n).")
+    p("Classificação: melhoria do próprio algoritmo, do tipo variáveis locais, exemplo citado no enunciado. A v5 faz exatamente as mesmas somas da v4, na mesma ordem; só deixa de guardar os termos que não serão mais lidos.")
     p(f"O teste inicial custa 1; as três atribuições iniciais, 3; os testes do while, n; o corpo, 5(n−1); o retorno, 1. Total f₅(n)=6n para n≥2 e 2 para n≤1. A diferença para v4 é 4n+1, positiva para n≥2. Em n=1.000, há {numero(v4.f(1000)-v5.f(1000))} primitivas a menos: {numero(v4.f(1000))}→{numero(v5.f(1000))}.")
     p("O tempo continua Θ(n). O espaço auxiliar passa de Θ(n) posições para Θ(1) variáveis no modelo unitário. O tamanho em bits dos valores de Fibonacci continua crescendo com n.")
 

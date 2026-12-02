@@ -1,10 +1,3 @@
-"""Memoização com acesso direto: a posição k do vetor guarda F(k).
-
-Parte da v2: as chaves da memória são sempre 0, 1, ..., n, então a posição de
-F(k) já é k e a busca sequencial deixa de ser necessária. O valor -1 marca
-"ainda não calculado". A recursão e a ordem de cálculo são as mesmas da v2.
-Incluindo a preparação de fib: f(n)=2 se n<=1; 19n-5 se n>=2.
-"""
 
 from src.libs.arvore_estructure import NodeFib
 
@@ -12,7 +5,7 @@ from src.libs.arvore_estructure import NodeFib
 def fib(n: int) -> int:
     if n <= 1:
         return n
-    memoria = [-1] * (n + 1)
+    memoria: list[int] = [-1] * (n + 1)
     return _fib_memoria(n, memoria)
 
 
@@ -38,27 +31,27 @@ contagem: int = 0
 def _fib_memoria_contado(n: int, memoria: list[int]) -> int:
     global contagem
     if n <= 1:
-        contagem += 2  # comparação e return
+        contagem += 2
         return n
     contagem += 1  # teste inicial
-    contagem += 3  # subtração, acesso e comparação
+    contagem += 3  # subtracao, acesso e comparacao
     if memoria[n - 1] >= 0:
         anterior = memoria[n - 1]
-        contagem += 3  # subtração, acesso e atribuição
+        contagem += 3  # subtracao, acesso e atribuicao
     else:
         anterior = _fib_memoria_contado(n - 1, memoria)
-        contagem += 3  # subtração, chamada e atribuição
+        contagem += 3  # subtracao, chamada e atribuicao
         memoria[n - 1] = anterior
-        contagem += 3  # subtração, acesso e atribuição
-    contagem += 3  # subtração, acesso e comparação
+        contagem += 3  # subtracao, acesso e atribuicao
+    contagem += 3  # subtracao, acesso e comparacao
     if memoria[n - 2] >= 0:
         penultimo = memoria[n - 2]
-        contagem += 3  # subtração, acesso e atribuição
+        contagem += 3  # subtracao, acesso e atribuicao
     else:
         penultimo = _fib_memoria_contado(n - 2, memoria)
-        contagem += 3  # subtração, chamada e atribuição
+        contagem += 3  # subtracao, chamada e atribuicao
         memoria[n - 2] = penultimo
-        contagem += 3  # subtração, acesso e atribuição
+        contagem += 3  # subtracao, acesso e atribuicao
     contagem += 2  # soma e return
     return anterior + penultimo
 
@@ -69,8 +62,8 @@ def _fib_contado(n: int) -> int:
         contagem += 2
         return n
     contagem += 1
-    memoria = [-1] * (n + 1)
-    contagem += 2 + (n + 1)  # atribuição, n + 1 e uma escrita por posição (como na v4)
+    memoria: list[int] = [-1] * (n + 1)
+    contagem += 2 + (n + 1)  # atribuicao, n + 1 e uma escrita por posicao
     contagem += 2  # chamada do auxiliar e return
     return _fib_memoria_contado(n, memoria)
 
@@ -83,18 +76,18 @@ def contar(n: int) -> tuple[int, int]:
 
 
 def f(n: int) -> int:
-    """Auxiliar: T(2)=25, T(n)=T(n-1)+18; preparação custa n+6."""
+    """Custo exato: auxiliar T(2)=25, T(n)=T(n-1)+18; preparacao de fib custa n+6."""
     return 2 if n <= 1 else 19 * n - 5
 
 
 def fib_registrado_three(n: int, no: NodeFib) -> int:
-    """Espelho de fib; consultas a valores já calculados ficam como folhas."""
+    """Espelho de fib; consultas a valores ja calculados ficam como folhas."""
     no.value = n
     no.left = no.right = None
     if n <= 1:
         no.result = n
         return n
-    memoria = [-1] * (n + 1)
+    memoria: list[int] = [-1] * (n + 1)
     return _fib_memoria_registrado_three(n, memoria, no)
 
 
