@@ -602,6 +602,10 @@
     },
     {
       "type": "p",
+      "text": "Classificação: melhoria do próprio algoritmo. A v2 não muda a estratégia, a estrutura da memória nem a forma de procurar: continua a mesma busca sequencial na mesma lista. Ela apenas deixa de repetir uma busca cujo resultado já era conhecido, o mesmo tipo de ajuste que remover um teste desnecessário."
+    },
+    {
+      "type": "p",
       "text": "Na v2, cada termo ausente custa 11+B mais a recursão; cada termo encontrado, 6+B. A mesma análise das posições fornece f₂(0)=f₂(1)=2; f₂(2)=47; f₂(3)=79; f₂(n)−f₂(n−1)=4n+24 para n≥4. Logo f₂(n)=2n²+26n−17 para n≥3. Tempo Θ(n²), espaço auxiliar Θ(n)."
     },
     {
@@ -657,11 +661,15 @@
     },
     {
       "type": "code",
-      "text": "def fib(n: int) -> int:\n    if n <= 1:\n        return n\n    memoria = [-1] * (n + 1)\n    return _fib_memoria(n, memoria)\n\ndef _fib_memoria(n: int, memoria: list[int]) -> int:\n    if n <= 1:\n        return n\n    if memoria[n - 1] >= 0:\n        anterior = memoria[n - 1]\n    else:\n        anterior = _fib_memoria(n - 1, memoria)\n        memoria[n - 1] = anterior\n    if memoria[n - 2] >= 0:\n        penultimo = memoria[n - 2]\n    else:\n        penultimo = _fib_memoria(n - 2, memoria)\n        memoria[n - 2] = penultimo\n    return anterior + penultimo"
+      "text": "def fib(n: int) -> int:\n    if n <= 1:\n        return n\n    memoria: list[int] = [-1] * (n + 1)\n    return _fib_memoria(n, memoria)\n\ndef _fib_memoria(n: int, memoria: list[int]) -> int:\n    if n <= 1:\n        return n\n    if memoria[n - 1] >= 0:\n        anterior = memoria[n - 1]\n    else:\n        anterior = _fib_memoria(n - 1, memoria)\n        memoria[n - 1] = anterior\n    if memoria[n - 2] >= 0:\n        penultimo = memoria[n - 2]\n    else:\n        penultimo = _fib_memoria(n - 2, memoria)\n        memoria[n - 2] = penultimo\n    return anterior + penultimo"
     },
     {
       "type": "p",
       "text": "Correção: memoria[k] só deixa de ser −1 quando recebe F(k), calculado pela mesma recorrência; como F(k)≥0, o marcador −1 nunca se confunde com um valor válido. Ler memoria[k] devolve exatamente o valor que a v2 encontraria no par (k, F(k))."
+    },
+    {
+      "type": "p",
+      "text": "Classificação: melhoria do próprio algoritmo, e não troca de estratégia. O enunciado cita a busca binária como troca de estratégia porque ela é um novo método para localizar uma chave. A v3 não troca um método de busca por outro: ela elimina a busca, porque a chave procurada já é a posição onde o valor está guardado. A memoização recursiva, os subproblemas, a recorrência e a ordem de cálculo continuam os da v2; muda só o modo de guardar e ler o valor, o que torna o teste de busca desnecessário."
     },
     {
       "type": "p",
@@ -765,6 +773,10 @@
     {
       "type": "p",
       "text": "Invariante: antes da iteração i, a=F(i−2) e b=F(i−1). A soma c=a+b obtém F(i), e as atribuições avançam o par. O retorno b é F(n)."
+    },
+    {
+      "type": "p",
+      "text": "Classificação: melhoria do próprio algoritmo, do tipo variáveis locais, exemplo citado no enunciado. A v5 faz exatamente as mesmas somas da v4, na mesma ordem; só deixa de guardar os termos que não serão mais lidos."
     },
     {
       "type": "p",
@@ -1001,7 +1013,7 @@
         ],
         [
           "Data da validação",
-          "01/12/2026 às 21:53:56 (UTC−03:00)"
+          "01/12/2026 às 22:31:06 (UTC−03:00)"
         ]
       ],
       "widths": [
